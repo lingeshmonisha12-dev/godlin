@@ -31,25 +31,25 @@ export const SITE: SiteContent = {
     {
       id: "github",
       label: "Github",
-      handle: "lingesh",
+      handle: "@lingesh",
       href: "https://github.com/",
     },
     {
       id: "linkedin",
       label: "LinkedIn",
-      handle: "lingesh",
+      handle: "Lingesh",
       href: "https://www.linkedin.com/",
     },
     {
       id: "instagram",
       label: "Instagram",
-      handle: "lingesh",
+      handle: "@lingesh",
       href: "https://www.instagram.com/",
     },
     {
       id: "x",
       label: "Twitter",
-      handle: "lingesh",
+      handle: "@lingesh",
       href: "https://x.com/",
     },
   ],
@@ -83,6 +83,8 @@ export const SITE: SiteContent = {
     unconfiguredTitle: "Contact form isn't connected yet",
     unconfiguredCopy:
       "This form isn't wired to a backend in this build. Email {email} or reach out on socials instead.",
+    teaserLead: "LET'S",
+    teaserTail: "COOK",
     imageSrc: "/images/showcase.jpg",
     imageAlt: "Monochrome mock editorial showcase image",
   },

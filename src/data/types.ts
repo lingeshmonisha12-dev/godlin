@@ -73,6 +73,8 @@ export type ContactCopy = {
   errorMessage: string;
   unconfiguredTitle: string;
   unconfiguredCopy: string;
+  teaserLead: string;
+  teaserTail: string;
   imageSrc: string;
   imageAlt: string;
 };
