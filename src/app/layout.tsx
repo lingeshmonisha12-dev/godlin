@@ -4,7 +4,6 @@ import { anton, archivo, inter, newsreader } from "./fonts";
 import { siteMetadata, personJsonLd } from "@/lib/seo";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 import { EyePreloader } from "@/components/layout/EyePreloader";
-import { SiteNav } from "@/components/layout/SiteNav";
 import "./globals.css";
 
 export const metadata: Metadata = siteMetadata();
@@ -28,7 +27,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <SmoothScrollProvider>
           <EyePreloader />
-          <SiteNav />
           {children}
         </SmoothScrollProvider>
       </body>

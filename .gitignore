@@ -4,3 +4,6 @@ out
 .env*.local
 *.tsbuildinfo
 .DS_Store
+.reanimate/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

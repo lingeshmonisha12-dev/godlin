@@ -37,7 +37,7 @@ describe("Contact", () => {
     const fetchSpy = mockFetch();
     render(<Contact endpoint="" />);
     const section = screen.getByRole("region", { name: "Contact" });
-    expect(section).toHaveAttribute("id", "contact");
+    expect(section.querySelector("#contact")).not.toBeNull();
 
     const notice = screen.getByTestId("contact-unconfigured");
     expect(notice).toBeInTheDocument();

@@ -1,156 +1,222 @@
 "use client";
 
-import Image from "next/image";
-import { useRef } from "react";
-import { ABOUT } from "@/data/about";
+import { Fragment, useEffect, useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/motion";
+import { ABOUT } from "@/data/about";
+import type { AboutImage } from "@/data/types";
+
+function Thumb({ item }: { item: AboutImage }) {
+  const wrap = useRef<HTMLSpanElement>(null);
+  const thumb = useRef<HTMLSpanElement>(null);
+  const quickX = useRef<((v: number) => void) | null>(null);
+  const quickY = useRef<((v: number) => void) | null>(null);
+  const open = useRef(false);
+
+  useEffect(() => {
+    const el = thumb.current;
+    if (!el) return;
+    quickX.current = gsap.quickTo(el, "x", { duration: 0.35, ease: "power3.out" });
+    quickY.current = gsap.quickTo(el, "y", { duration: 0.35, ease: "power3.out" });
+  }, []);
+
+  return (
+    <span
+      ref={wrap}
+      className="about-inline-thumb-wrap"
+      onMouseEnter={() => {
+        const el = thumb.current;
+        if (!el) return;
+        open.current = true;
+        gsap.to(el, { scale: 2.15, duration: 0.38, ease: "power3.out", overwrite: "auto" });
+      }}
+      onMouseMove={(e) => {
+        const w = wrap.current;
+        if (!w || !quickX.current || !quickY.current) return;
+        const r = w.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        quickX.current(26 * nx);
+        quickY.current(18 * ny);
+      }}
+      onMouseLeave={() => {
+        const el = thumb.current;
+        if (!el) return;
+        open.current = false;
+        quickX.current?.(0);
+        quickY.current?.(0);
+        gsap.to(el, { scale: 1, duration: 0.45, ease: "power3.out", overwrite: "auto" });
+      }}
+      onClick={() => {
+        if (!window.matchMedia("(hover: none)").matches) return;
+        const el = thumb.current;
+        if (!el) return;
+        open.current = !open.current;
+        gsap.to(el, {
+          scale: open.current ? 1.85 : 1,
+          duration: 0.38,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+      }}
+    >
+      <span ref={thumb} className="about-inline-thumb">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={item.src} alt={item.alt} className="about-inline-thumb-img" loading="lazy" />
+      </span>
+    </span>
+  );
+}
 
 export function About() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const manifestoRef = useRef<HTMLDivElement | null>(null);
-  const imagesRef = useRef<HTMLDivElement | null>(null);
+  const root = useRef<HTMLElement>(null);
+  const [t1, t2, t3] = ABOUT.images;
 
   useGSAP(
     () => {
-      if (prefersReducedMotion() || !sectionRef.current) return;
-      const q = gsap.utils.selector(sectionRef);
-
-      if (manifestoRef.current) {
-        const lines = q("[data-manifesto-line]");
-        if (lines.length > 0) {
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: manifestoRef.current,
-              start: "top 82%",
-              end: "bottom 48%",
-              scrub: 0.6,
-            },
-          });
-          lines.forEach((line, index) => {
-            tl.fromTo(
-              line,
-              { opacity: 0.15, y: 36 },
-              { opacity: 1, y: 0, ease: "none", duration: 0.5 },
-              index * 0.32,
-            );
-          });
-        }
-      }
-
-      if (imagesRef.current) {
-        gsap.from(q("[data-about-image]"), {
-          y: 44,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.12,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: imagesRef.current,
-            start: "top 88%",
-          },
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const el = root.current;
+        if (!el) return;
+        const lines = gsap.utils.toArray<HTMLElement>(".about-mline", el);
+        const blocks = gsap.utils.toArray<HTMLElement>(".about-block", el);
+        const rules = gsap.utils.toArray<HTMLElement>(".about-line", el);
+        const tweens: gsap.core.Tween[] = [];
+        rules.forEach((r) => {
+          tweens.push(
+            gsap.fromTo(
+              r,
+              { scaleX: 0, transformOrigin: "left center" },
+              {
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: r,
+                  start: "top 94%",
+                  end: "top 70%",
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                },
+              },
+            ),
+          );
         });
-      }
+        lines.forEach((l) => {
+          tweens.push(
+            gsap.fromTo(
+              l,
+              { y: 42, opacity: 0.08, scale: 0.985 },
+              {
+                y: 0,
+                opacity: 1,
+                scale: 1,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: l,
+                  start: "top 94%",
+                  end: "top 56%",
+                  scrub: 0.45,
+                  invalidateOnRefresh: true,
+                },
+              },
+            ),
+          );
+        });
+        blocks.forEach((b) => {
+          tweens.push(
+            gsap.fromTo(
+              b,
+              { y: 24, opacity: 0.1 },
+              {
+                y: 0,
+                opacity: 1,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: b,
+                  start: "top 95%",
+                  end: "top 72%",
+                  scrub: 0.4,
+                  invalidateOnRefresh: true,
+                },
+              },
+            ),
+          );
+        });
+        return () => {
+          tweens.forEach((t) => {
+            t.scrollTrigger?.kill();
+            t.kill();
+          });
+        };
+      });
+      return () => mm.revert();
     },
-    { scope: sectionRef },
+    { scope: root },
   );
 
   return (
-    <section
-      ref={sectionRef}
-      id="about"
-      aria-label="About Me and Experience"
-      className="relative bg-mist px-5 py-24 text-ink md:px-10 md:py-36"
-    >
-      <span id="experience" aria-hidden="true" className="absolute top-0" />
-
-      <div className="flex items-center gap-6 md:gap-12">
-        <hr className="flex-1 border-ink/30" />
-        <p className="label-xs shrink-0 text-right">{ABOUT.label}</p>
-      </div>
-
-      <div ref={manifestoRef} className="relative mt-16 md:mt-24">
-        <h2 className="sr-only">{ABOUT.heading}</h2>
-        <p className="font-display text-[clamp(2.7rem,7.5vw,7.3rem)] uppercase leading-[0.94] tracking-[-0.01em]">
-          {ABOUT.manifesto.map((line, index) => (
-            <span
-              key={line}
-              data-manifesto-line
-              className={`block will-change-transform ${
-                index % 2 === 1 ? "text-ink/25" : "text-ink"
-              }`}
-            >
-              {line}
-            </span>
-          ))}
-        </p>
-      </div>
-
-      <div
-        ref={imagesRef}
-        className="relative mt-12 grid grid-cols-3 items-start gap-2 md:mt-16 md:gap-6"
-      >
-        {ABOUT.images.map((image, index) => (
-          <div
-            key={image.src}
-            data-about-image
-            className={`relative aspect-[4/3] overflow-hidden bg-smoke ${
-              index === 1 ? "md:translate-y-10" : ""
-            }`}
-          >
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              sizes="(min-width: 768px) 30vw, 33vw"
-              className="object-cover grayscale transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.04]"
-            />
+    <section id="about" ref={root} className="about-section" aria-label="About Me and Experience">
+      <span id="experience" className="about-anchor" aria-hidden="true" />
+      <h2 className="sr-only">About Me and Experience</h2>
+      <div className="about-container">
+        <header className="about-header">
+          <span className="about-header-rule about-line" aria-hidden="true" />
+          <span className="about-header-label">{ABOUT.label}</span>
+        </header>
+        <div className="about-manifesto">
+          <div className="about-manifesto-lines" aria-label="About manifesto">
+            <div className="about-mline about-mline-1">
+              <span className="about-w-light">I BUILD AND SHIP </span>
+              <Thumb item={t1} />
+            </div>
+            <div className="about-mline about-mline-2">
+              <span className="about-w-bold">DIGITAL PRODUCTS FROM</span>
+            </div>
+            <div className="about-mline about-mline-3">
+              <Thumb item={t2} />
+              <span className="about-w-bold"> WEB EXPERIENCES </span>
+              <span className="about-w-light">TO</span>
+            </div>
+            <div className="about-mline about-mline-4">
+              <span className="about-w-bold">APPLICATION SECURITY</span>
+            </div>
+            <div className="about-mline about-mline-5">
+              <span className="about-w-light">TURNING </span>
+              <span className="about-w-bold">COMPLEX IDEAS </span>
+              <Thumb item={t3} />
+            </div>
           </div>
-        ))}
-      </div>
-
-      <div className="mt-14 grid gap-12 md:mt-28 md:grid-cols-12 md:gap-8">
-        <div className="md:col-span-7">
-          <p className="max-w-[54ch] text-[15px] leading-[1.65] text-ink/85 md:text-lg md:leading-[1.65]">
-            {ABOUT.bio.map((segment, index) =>
-              segment.type === "text" ? (
-                <span key={index}>{segment.text}</span>
+          <div className="about-manifesto-lower">
+            <div className="about-manifesto-tail">
+              <div className="about-mline about-mline-6">
+                <span className="about-w-light">INTO SCALABLE</span>
+              </div>
+              <div className="about-mline about-mline-7">
+                <span className="about-w-light">SOFTWARE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside className="about-info-bottom" aria-label={ABOUT.asideLabel}>
+          <p className="about-block about-info-para">
+            {ABOUT.bio.map((seg, i) =>
+              seg.type === "text" ? (
+                <Fragment key={i}>{seg.text}</Fragment>
               ) : (
                 <a
-                  key={index}
-                  href={segment.href}
+                  key={i}
+                  href={seg.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-baseline gap-0.5 font-medium text-ink underline decoration-ink/40 underline-offset-4 transition-colors duration-300 hover:decoration-ink"
+                  className="about-project-link"
                 >
-                  {segment.text}
-                  <span aria-hidden="true" className="text-[0.85em]">
+                  <span>{seg.text}</span>
+                  <span className="about-project-arrow" aria-hidden="true">
                     ↗
                   </span>
                 </a>
               ),
             )}
           </p>
-        </div>
-
-        <aside
-          aria-label={ABOUT.asideLabel}
-          className="md:col-span-4 md:col-start-9"
-        >
-          <p className="label-xs text-ink/55">{ABOUT.asideLabel}</p>
-          <dl className="mt-5 border-y border-ink/15">
-            {ABOUT.asideItems.map((item) => (
-              <div
-                key={item.term}
-                className="grid grid-cols-[84px_1fr] gap-4 border-b border-ink/15 py-3.5 last:border-b-0 md:grid-cols-[96px_1fr]"
-              >
-                <dt className="label-xs pt-0.5 text-ink/50">{item.term}</dt>
-                <dd className="text-sm leading-relaxed text-ink/85">
-                  {item.detail}
-                </dd>
-              </div>
-            ))}
-          </dl>
         </aside>
       </div>
     </section>

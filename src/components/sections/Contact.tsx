@@ -1,12 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { SITE } from "@/data/site";
 import { submitContact } from "@/lib/contact";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
 
+/**
+ * "Let's / Cook" editorial frame that zooms into a blurred full-bleed backdrop
+ * while the contact form rises in — one pinned, scrubbed timeline (ported).
+ * Form submission keeps honest states: it never claims success unless the
+ * configured endpoint accepted the message.
+ */
 export function Contact({
   endpoint,
   accessKey,
@@ -17,18 +23,128 @@ export function Contact({
   const copy = SITE.contact;
   const isUnconfigured = endpoint.trim().length === 0;
 
+  const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const img = useRef<HTMLImageElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
+  const left = useRef<HTMLSpanElement>(null);
+  const right = useRef<HTMLSpanElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [gotcha, setGotcha] = useState("");
   const [status, setStatus] = useState<FormStatus>("idle");
   const [submittedName, setSubmittedName] = useState("");
-
   const submitting = status === "submitting";
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const st = stage.current;
+        const fr = frame.current;
+        const im = img.current;
+        const vl = veil.current;
+        const l = left.current;
+        const r = right.current;
+        const ov = overlay.current;
+        if (!st || !fr || !im || !vl || !l || !r || !ov) return;
+        const mobile = window.innerWidth < 768;
+
+        gsap.set(fr, {
+          y: mobile ? 180 : 280,
+          scale: mobile ? 0.34 : 0.24,
+          opacity: 0,
+          force3D: true,
+        });
+        gsap.set(im, { scale: 1.14, force3D: true });
+        gsap.set(vl, { opacity: 0 });
+        gsap.set(l, { x: mobile ? 0 : 28, y: mobile ? 18 : 0, opacity: 0, force3D: true });
+        gsap.set(r, { x: mobile ? 0 : -28, y: mobile ? -18 : 0, opacity: 0, force3D: true });
+        gsap.set(ov, {
+          yPercent: 120,
+          scale: 0.9,
+          opacity: 0,
+          pointerEvents: "none",
+          force3D: true,
+        });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: st,
+            start: "top top",
+            end: mobile ? "+=300%" : "+=380%",
+            pin: true,
+            scrub: 0.9,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+        tl.to(fr, { opacity: 1, duration: 0.08, ease: "power1.out" }, 0)
+          .to(fr, { y: 0, scale: 1, duration: 0.24, ease: "power2.out", force3D: true }, 0)
+          .to(im, { scale: 1, duration: 0.24, ease: "power2.out", force3D: true }, 0)
+          .to(l, { x: 0, y: 0, opacity: 1, duration: 0.12, ease: "power3.out", force3D: true }, 0.26)
+          .to(r, { x: 0, y: 0, opacity: 1, duration: 0.12, ease: "power3.out", force3D: true }, 0.26)
+          .to(
+            l,
+            {
+              x: mobile ? 0 : -36,
+              y: mobile ? -24 : 0,
+              opacity: 0,
+              duration: 0.16,
+              ease: "sine.inOut",
+              force3D: true,
+            },
+            0.44,
+          )
+          .to(
+            r,
+            {
+              x: mobile ? 0 : 36,
+              y: mobile ? 24 : 0,
+              opacity: 0,
+              duration: 0.16,
+              ease: "sine.inOut",
+              force3D: true,
+            },
+            0.44,
+          )
+          .to(fr, { borderColor: "transparent", duration: 0.08, ease: "none" }, 0.46)
+          .to(
+            fr,
+            { scale: mobile ? 3.5 : 2.35, duration: 0.36, ease: "sine.inOut", force3D: true },
+            0.46,
+          )
+          .to(vl, { opacity: 1, duration: 0.28, ease: "sine.inOut" }, 0.54)
+          .to(
+            ov,
+            {
+              yPercent: 0,
+              scale: 1,
+              opacity: 1,
+              pointerEvents: "auto",
+              duration: 0.26,
+              ease: "power2.out",
+              force3D: true,
+            },
+            0.68,
+          );
+        return () => {
+          tl.kill();
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isUnconfigured || submitting) return;
+    if (!name.trim() || !email.trim() || !message.trim()) return;
     setStatus("submitting");
     const result = await submitContact(
       endpoint,
@@ -52,144 +168,105 @@ export function Contact({
     setStatus("idle");
   }
 
-  const [unconfiguredBefore, unconfiguredAfter = ""] =
-    copy.unconfiguredCopy.split("{email}");
+  const [unconfiguredBefore, unconfiguredAfter = ""] = copy.unconfiguredCopy.split("{email}");
 
   return (
-    <section id="contact" aria-label="Contact" className="relative bg-mist">
-      {/* Editorial teaser strip */}
-      <div className="flex items-center justify-center gap-3 overflow-hidden px-4 py-16 md:gap-8 md:px-10 md:py-24">
-        <p className="shrink-0 font-heavy text-[clamp(2rem,7vw,5.75rem)] uppercase leading-none tracking-[-0.03em] text-ink">
-          {copy.teaserLead}
-        </p>
-        <div className="relative aspect-[4/3] w-[34vw] max-w-[420px] shrink-0 overflow-hidden bg-smoke md:aspect-[16/10] md:w-[32vw]">
-          <Image
-            src={copy.imageSrc}
-            alt={copy.imageAlt}
-            fill
-            sizes="(min-width: 768px) 32vw, 34vw"
-            className="object-cover grayscale"
-          />
+    <section ref={root} className="chess-section" aria-label="Contact">
+      <div ref={stage} className="chess-stage">
+        <div className="chess-showcase-row">
+          <span ref={left} className="chess-side-word chess-side-left">
+            {copy.teaserLead}
+          </span>
+          <div ref={frame} className="chess-frame">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              ref={img}
+              src={copy.imageSrc}
+              alt={copy.imageAlt}
+              loading="lazy"
+              className="chess-img"
+            />
+          </div>
+          <span ref={right} className="chess-side-word chess-side-right">
+            {copy.teaserTail}
+          </span>
         </div>
-        <p className="shrink-0 font-heavy text-[clamp(2rem,7vw,5.75rem)] uppercase leading-none tracking-[-0.03em] text-ink">
-          {copy.teaserTail}
-        </p>
-      </div>
-
-      {/* Dark full-bleed contact block */}
-      <div className="relative overflow-hidden bg-ink text-paper">
-        <div className="absolute inset-0" aria-hidden="true">
-          <Image
-            src={copy.imageSrc}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover grayscale opacity-40"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/80 to-ink/95" />
-        </div>
-
-        <div className="relative mx-auto max-w-6xl px-5 py-24 md:px-10 md:py-36">
-          <div className="max-w-2xl">
-            <p className="label-xs text-paper/70">{copy.kicker}</p>
-            <hr className="mt-5 border-paper/25" />
-            <h2 className="mt-7 font-display text-[clamp(3rem,8vw,6.75rem)] uppercase leading-[0.88] tracking-[-0.01em]">
-              {copy.heading}
-            </h2>
-            <p className="mt-6 max-w-md text-[15px] leading-[1.65] text-paper/75">
-              {copy.intro}
-            </p>
-
+        <div ref={veil} className="chess-blur-veil" aria-hidden="true" />
+        <div id="contact" ref={overlay} className="contact-overlay">
+          <div className="contact-card">
+            <div className="contact-header">
+              <span className="contact-kicker">{copy.kicker}</span>
+            </div>
+            <h2 className="contact-title">{copy.heading}</h2>
             {status === "success" ? (
-              <div
-                data-testid="contact-success"
-                role="status"
-                className="mt-12 max-w-lg border border-paper/25 bg-ink/50 p-6 md:p-8"
-              >
-                <p className="font-heavy text-2xl uppercase tracking-[-0.01em] md:text-3xl">
-                  {copy.successTitle}
+              <div className="contact-success" role="status">
+                <p className="contact-success-title">{copy.successTitle}</p>
+                <p className="contact-success-copy">
+                  {copy.successBody.replace("{name}", submittedName)}
                 </p>
-                <p className="mt-3 text-[15px] leading-relaxed text-paper/80">
-                  {copy.successBody.replace(
-                    "{name}",
-                    submittedName || SITE.name,
-                  )}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="label-xs mt-7 inline-flex items-center gap-2 border-b border-paper/50 pb-1 transition-colors duration-300 hover:border-paper"
-                >
+                <button type="button" className="contact-reset-btn" onClick={handleReset}>
                   {copy.resetLabel}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-10 max-w-lg" noValidate={false}>
-                <div className="grid gap-7">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="label-xs block text-paper/65"
-                    >
-                      {copy.nameLabel}
-                    </label>
+              <form className="contact-form" onSubmit={handleSubmit}>
+                {isUnconfigured && (
+                  <p className="contact-success-copy" role="status" data-testid="contact-unconfigured">
+                    <strong>{copy.unconfiguredTitle}.</strong> {unconfiguredBefore}
+                    <a href={`mailto:${SITE.contactEmail}`} className="contact-social-link">
+                      {SITE.contactEmail}
+                    </a>
+                    {unconfiguredAfter}
+                  </p>
+                )}
+                {status === "error" && (
+                  <p className="contact-success-copy" role="alert">
+                    {copy.errorMessage}
+                  </p>
+                )}
+                <div className="contact-field-row">
+                  <label className="contact-field">
+                    <span className="contact-label">{copy.nameLabel}</span>
                     <input
-                      id="contact-name"
-                      name="name"
                       type="text"
+                      name="name"
                       required
-                      maxLength={120}
+                      maxLength={100}
                       autoComplete="name"
                       placeholder={copy.namePlaceholder}
                       value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      className="mt-2 w-full border-b border-paper/30 bg-transparent py-3 text-base text-paper placeholder:text-paper/35 focus:border-paper focus:outline-none md:text-lg"
+                      onChange={(e) => setName(e.target.value)}
+                      className="contact-input"
                     />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="label-xs block text-paper/65"
-                    >
-                      {copy.emailLabel}
-                    </label>
+                  </label>
+                  <label className="contact-field">
+                    <span className="contact-label">{copy.emailLabel}</span>
                     <input
-                      id="contact-email"
-                      name="email"
                       type="email"
+                      name="email"
                       required
-                      maxLength={180}
+                      maxLength={150}
                       autoComplete="email"
                       placeholder={copy.emailPlaceholder}
                       value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      className="mt-2 w-full border-b border-paper/30 bg-transparent py-3 text-base text-paper placeholder:text-paper/35 focus:border-paper focus:outline-none md:text-lg"
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="contact-input"
                     />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-message"
-                      className="label-xs block text-paper/65"
-                    >
-                      {copy.messageLabel}
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      name="message"
-                      required
-                      rows={4}
-                      maxLength={4000}
-                      placeholder={copy.messagePlaceholder}
-                      value={message}
-                      onChange={(event) => setMessage(event.target.value)}
-                      className="mt-2 w-full resize-y border-b border-paper/30 bg-transparent py-3 text-base leading-relaxed text-paper placeholder:text-paper/35 focus:border-paper focus:outline-none md:text-lg"
-                    />
-                  </div>
+                  </label>
                 </div>
-
-                {/* Honeypot: hidden from people and assistive tech, tempting to bots. */}
+                <label className="contact-field">
+                  <span className="contact-label">{copy.messageLabel}</span>
+                  <textarea
+                    name="message"
+                    rows={3}
+                    required
+                    maxLength={2000}
+                    placeholder={copy.messagePlaceholder}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="contact-input contact-textarea"
+                  />
+                </label>
                 <input
                   type="text"
                   name="_gotcha"
@@ -197,72 +274,36 @@ export function Contact({
                   autoComplete="off"
                   aria-hidden="true"
                   value={gotcha}
-                  onChange={(event) => setGotcha(event.target.value)}
-                  className="hidden"
+                  onChange={(e) => setGotcha(e.target.value)}
+                  style={{ position: "absolute", left: "-9999px", opacity: 0 }}
                 />
-
-                {isUnconfigured ? (
-                  <div
-                    data-testid="contact-unconfigured"
-                    className="mt-8 border border-paper/25 bg-ink/50 p-5"
+                <div className="contact-actions">
+                  <button
+                    type="submit"
+                    className="contact-submit"
+                    disabled={isUnconfigured || submitting}
                   >
-                    <p className="label-xs text-paper">
-                      {copy.unconfiguredTitle}
-                    </p>
-                    <p className="mt-2 text-sm leading-relaxed text-paper/75">
-                      {unconfiguredBefore}
-                      <a
-                        href={`mailto:${SITE.contactEmail}`}
-                        className="font-medium text-paper underline decoration-paper/50 underline-offset-4 transition-colors hover:decoration-paper"
-                      >
-                        {SITE.contactEmail}
-                      </a>
-                      {unconfiguredAfter}
-                    </p>
-                  </div>
-                ) : null}
-
-                {status === "error" ? (
-                  <p
-                    role="alert"
-                    className="mt-6 border border-paper/40 bg-ink/60 px-4 py-3 text-sm leading-relaxed text-paper"
-                  >
-                    {copy.errorMessage}
-                  </p>
-                ) : null}
-
-                <button
-                  type="submit"
-                  disabled={isUnconfigured || submitting}
-                  className="label-xs mt-9 inline-flex items-center gap-2.5 border border-paper/60 px-6 py-3.5 text-paper transition-colors duration-300 hover:bg-paper hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-paper"
-                >
-                  {submitting ? copy.submittingLabel : copy.submitLabel}
-                  {submitting ? null : (
-                    <span aria-hidden="true" className="text-sm leading-none">
+                    <span>{submitting ? copy.submittingLabel : copy.submitLabel}</span>
+                    <span className="contact-submit-arrow" aria-hidden="true">
                       ↗
                     </span>
-                  )}
-                </button>
+                  </button>
+                  <div className="contact-socials" role="list" aria-label="Social links">
+                    {SITE.socials.map((s) => (
+                      <a
+                        key={s.id}
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="contact-social-link"
+                      >
+                        {s.label}
+                      </a>
+                    ))}
+                  </div>
+                </div>
               </form>
             )}
-
-            <ul
-              aria-label="Social links"
-              className="mt-16 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-paper/20 pt-6"
-            >
-              {SITE.socials.map((social) => (
-                <li key={social.id}>
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-medium text-paper/85 underline-offset-4 transition-colors duration-300 hover:text-paper hover:underline"
-                  >
-                    {social.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </div>

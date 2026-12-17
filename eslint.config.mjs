@@ -18,6 +18,7 @@ const eslintConfig = [
       "node_modules/**",
       "next-env.d.ts",
       ".superpowers/**",
+      ".reanimate/**",
     ],
   },
 ];

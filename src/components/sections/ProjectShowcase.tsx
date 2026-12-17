@@ -1,262 +1,409 @@
 "use client";
 
+import { useLenis } from "lenis/react";
 import { useEffect, useRef, useState } from "react";
-import { PROJECTS, PROJECTS_COPY } from "@/data/projects";
-import { formatCounter } from "@/lib/format";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/motion";
-import { ProjectLightbox } from "@/components/ui/ProjectLightbox";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { PROJECTS } from "@/data/projects";
+import type { Project } from "@/data/types";
 
-function playSafely(video: HTMLVideoElement) {
-  try {
-    const result = video.play();
-    if (result && typeof result.catch === "function") {
-      result.catch(() => {
-        // Autoplay was blocked or the source is unavailable; the poster stays.
-      });
+const VERTEX = `#version 300 es
+precision highp float;
+
+in vec2 a_uv;
+uniform vec4 u_rect; // x, y (from top-left in px), w, h
+uniform vec2 u_resolution;
+uniform float u_bend;
+uniform float u_strength;
+
+out vec2 v_uv;
+
+void main() {
+  v_uv = a_uv;
+
+  // Pixel position of vertex inside card
+  float px = u_rect.x + a_uv.x * u_rect.z;
+  float py = u_rect.y + a_uv.y * u_rect.w;
+
+  // Convert to NDC [-1, 1] (top = +1, bottom = -1)
+  vec2 ndc;
+  ndc.x = (px / u_resolution.x) * 2.0 - 1.0;
+  ndc.y = 1.0 - (py / u_resolution.y) * 2.0;
+
+  // Concave cylindrical / roundy lens warp matching reference video
+  float bx = (0.068 + u_bend * 0.055) * u_strength;
+  float by = (0.048 + u_bend * 0.04) * u_strength;
+  float nx = ndc.x * (1.0 + bx * (ndc.y * ndc.y));
+  float ny = ndc.y * (1.0 + by * (ndc.x * ndc.x));
+
+  gl_Position = vec4(nx, ny, 0.0, 1.0);
+}
+`;
+
+const FRAGMENT = `#version 300 es
+precision mediump float;
+
+in vec2 v_uv;
+uniform sampler2D u_tex;
+uniform float u_alpha;
+
+out vec4 outColor;
+
+void main() {
+  vec4 color = texture(u_tex, v_uv);
+  // Smooth bottom vignette inside the bent mesh itself (v_uv.y = 1.0 at bottom)
+  float scrim = smoothstep(0.45, 1.0, v_uv.y) * 0.56;
+  vec3 shaded = mix(color.rgb, vec3(0.0), scrim);
+  outColor = vec4(shaded, color.a * u_alpha);
+}
+`;
+
+function compile(gl: WebGL2RenderingContext, type: number, src: string) {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, src);
+  gl.compileShader(shader);
+  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+  gl.deleteShader(shader);
+  return null;
+}
+
+function link(gl: WebGL2RenderingContext) {
+  const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
+  const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+  if (!vs || !fs) return null;
+  const program = gl.createProgram();
+  if (!program) return null;
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+  gl.deleteProgram(program);
+  return null;
+}
+
+function buildGrid(cols: number, rows: number) {
+  const uvs: number[] = [];
+  const idx: number[] = [];
+  for (let y = 0; y <= rows; y++) {
+    const v = y / rows;
+    for (let x = 0; x <= cols; x++) {
+      uvs.push(x / cols, v);
     }
-  } catch {
-    // Older browsers may throw synchronously; ignore.
   }
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const a = y * (cols + 1) + x;
+      const b = a + 1;
+      const c = a + (cols + 1);
+      const d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  return { uvs: new Float32Array(uvs), indices: new Uint16Array(idx) };
 }
 
-function pauseSafely(video: HTMLVideoElement) {
-  try {
-    video.pause();
-  } catch {
-    // Ignore pause errors on unloaded media.
-  }
-}
-
+/**
+ * Vertical reel of autoplaying project videos. On desktop each card is drawn
+ * through a WebGL2 mesh that bends with scroll velocity (ported from the
+ * reference); on mobile / reduced motion the plain video elements show.
+ */
 export function ProjectShowcase() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const reelRef = useRef<HTMLDivElement | null>(null);
-  const viewportRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const [pinned, setPinned] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const section = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  const velocity = useRef(0);
+  const [webgl, setWebgl] = useState(false);
+  const [mobile, setMobile] = useState<boolean | null>(null);
+  const [lightbox, setLightbox] = useState<Project | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useLenis((l) => {
+    velocity.current = l?.velocity ?? 0;
+  });
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox]);
+
+  // Autoplay only what is near the viewport.
+  useEffect(() => {
+    if (mobile === null) return;
+    const els = cards.current.filter(Boolean) as HTMLDivElement[];
+    if (!els.length) return;
+    videos.current.forEach((v) => {
+      if (v) {
+        v.muted = true;
+        v.defaultMuted = true;
+        v.playsInline = true;
+      }
+    });
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const idx = Number(entry.target.getAttribute("data-proj-idx"));
+          const video = videos.current[idx];
+          if (!video) return;
+          if (entry.isIntersecting) {
+            video.muted = true;
+            video.defaultMuted = true;
+            if (mobile && video.readyState === 0) video.load();
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { rootMargin: mobile ? "220px 0px" : "400px 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [mobile]);
 
   useGSAP(
     () => {
-      if (prefersReducedMotion() || !reelRef.current || !trackRef.current) {
-        return;
-      }
       const mm = gsap.matchMedia();
-      mm.add(
-        "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const reel = reelRef.current;
-          const track = trackRef.current;
-          if (!reel || !track) return;
-
-          setPinned(true);
-          const getDistance = () =>
-            Math.max(0, track.scrollWidth - window.innerWidth + 48);
-
-          const tween = gsap.to(track, {
-            x: () => -getDistance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: reel,
-              start: "top top",
-              end: () =>
-                `+=${Math.max(1, getDistance()) + window.innerHeight * 0.15}`,
-              pin: true,
-              scrub: 0.8,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
+        cards.current.filter(Boolean).forEach((el) => {
+          gsap.fromTo(
+            el,
+            { y: 24, opacity: 0.72 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              ease: "power2.out",
+              force3D: true,
+              scrollTrigger: { trigger: el, start: "top 92%", once: true },
             },
-          });
-
-          return () => {
-            setPinned(false);
-            tween.kill();
-          };
-        },
-      );
-      return () => {
-        mm.revert();
-      };
+          );
+        });
+      });
+      return () => mm.revert();
     },
-    { scope: sectionRef },
+    { scope: section },
   );
 
-  // Layout changes when pinned; recompute trigger positions afterwards.
+  // WebGL renderer
   useEffect(() => {
-    if (!pinned || typeof requestAnimationFrame !== "function") return;
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(id);
-  }, [pinned]);
-
-  // Play only the cards that are visible; catch blocked autoplay quietly.
-  useEffect(() => {
-    const root = viewportRef.current;
-    if (!root) return;
-    const videos = Array.from(
-      root.querySelectorAll<HTMLVideoElement>("[data-project-video]"),
-    );
-    if (videos.length === 0) return;
-
-    let observer: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            const video = entry.target as HTMLVideoElement;
-            if (entry.isIntersecting) playSafely(video);
-            else pauseSafely(video);
-          }
-        },
-        { threshold: 0.35 },
-      );
-      videos.forEach((video) => observer?.observe(video));
+    if (
+      window.innerWidth < 768 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
     }
+    const canvas = canvasRef.current;
+    const host = section.current;
+    if (!canvas || !host) return;
+    const gl = canvas.getContext("webgl2", {
+      alpha: true,
+      antialias: true,
+      premultipliedAlpha: false,
+    });
+    if (!gl) return;
+    const program = link(gl);
+    if (!program) return;
+    const { uvs, indices } = buildGrid(24, 16);
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW);
+    const aUv = gl.getAttribLocation(program, "a_uv");
+    gl.enableVertexAttribArray(aUv);
+    gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
 
-    return () => {
-      observer?.disconnect();
-      videos.forEach(pauseSafely);
+    const uRect = gl.getUniformLocation(program, "u_rect");
+    const uRes = gl.getUniformLocation(program, "u_resolution");
+    const uBend = gl.getUniformLocation(program, "u_bend");
+    const uStrength = gl.getUniformLocation(program, "u_strength");
+    const uTex = gl.getUniformLocation(program, "u_tex");
+    const uAlpha = gl.getUniformLocation(program, "u_alpha");
+
+    const textures = PROJECTS.map(() => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        1,
+        1,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        new Uint8Array([10, 10, 10, 255]),
+      );
+      return tex;
+    });
+
+    let width = 0;
+    let height = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
     };
-  }, [pinned]);
+    resize();
+    window.addEventListener("resize", resize);
+    setWebgl(true);
 
-  const activeProject = activeIndex !== null ? PROJECTS[activeIndex] ?? null : null;
+    let bend = 0;
+    let raf = 0;
+    const draw = () => {
+      raf = window.requestAnimationFrame(draw);
+      const hostRect = host.getBoundingClientRect();
+      if (hostRect.bottom < -100 || hostRect.top > height + 100) {
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        return;
+      }
+      const target = Math.min(0.045 * Math.abs(velocity.current), 1);
+      bend += (target - bend) * 0.12;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(program);
+      gl.bindVertexArray(vao);
+      gl.uniform2f(uRes, width, height);
+      gl.uniform1f(uBend, bend);
+      gl.uniform1f(uStrength, width < 768 ? 0.65 : 1);
+      gl.uniform1i(uTex, 0);
+      for (let i = 0; i < PROJECTS.length; i++) {
+        const card = cards.current[i];
+        const video = videos.current[i];
+        if (!card || !video) continue;
+        const r = card.getBoundingClientRect();
+        if (r.bottom < -150 || r.top > height + 150) continue;
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, textures[i]);
+        if (video.readyState >= 2) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+        }
+        gl.uniform4f(uRect, r.left, r.top, r.width, r.height);
+        gl.uniform1f(uAlpha, 1);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+      }
+    };
+    raf = window.requestAnimationFrame(draw);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      textures.forEach((t) => gl.deleteTexture(t));
+      gl.deleteBuffer(vbo);
+      gl.deleteBuffer(ibo);
+      gl.deleteVertexArray(vao);
+      gl.deleteProgram(program);
+      setWebgl(false);
+    };
+  }, []);
 
   return (
     <section
-      ref={sectionRef}
-      id="projects"
-      aria-label={PROJECTS_COPY.sectionLabel}
-      className="relative bg-ink text-paper"
+      ref={section}
+      className={`proj-showcase-section${webgl ? " is-webgl" : ""}`}
+      aria-label="Project Showcase"
     >
-      {/* Intro panel */}
-      <div className="relative overflow-hidden bg-paper px-5 pb-14 pt-24 text-ink md:px-10 md:pb-20 md:pt-32">
-        <div className="flex items-center justify-between gap-4">
-          <p className="label-xs flex items-center gap-2">
-            <span aria-hidden="true" className="inline-block size-1.5 bg-ink" />
-            {PROJECTS_COPY.sectionLabel}
-          </p>
-          <span className="font-mono text-[11px] tracking-[0.08em] text-ink/70">
-            {formatCounter(PROJECTS.length)}
-          </span>
-        </div>
-
-        <div className="mt-14 md:mt-20">
-          <p
-            aria-hidden="true"
-            className="font-display text-[27vw] uppercase leading-[0.78] tracking-[-0.02em]"
-          >
-            {PROJECTS_COPY.introWord}
-          </p>
-        </div>
-
-        <hr className="mt-10 border-ink/20 md:mt-14" />
-        <div className="mt-5 flex items-center justify-between gap-4">
-          <p className="label-xs text-ink/80">{PROJECTS_COPY.introCaption}</p>
-          <span aria-hidden="true" className="text-lg leading-none">
-            ↓
-          </span>
-        </div>
-      </div>
-
-      {/* Reel */}
-      <section
-        aria-label={PROJECTS_COPY.showcaseLabel}
-        className="relative bg-ink text-paper"
-      >
-        <div
-          ref={reelRef}
-          className={
-            pinned
-              ? "relative flex h-[100svh] min-h-[600px] flex-col justify-center overflow-hidden bg-ink text-paper"
-              : "relative overflow-hidden bg-ink py-16 text-paper md:py-24"
-          }
-        >
-          <div className="flex items-end justify-between gap-4 px-5 pb-8 md:px-12 md:pb-10">
-            <div>
-              <p className="label-xs text-paper/55">
-                {PROJECTS_COPY.showcaseLabel}
-              </p>
-              <h2 className="mt-2 font-display text-4xl uppercase leading-none md:text-6xl">
-                {PROJECTS_COPY.showcaseHeading}
-              </h2>
-            </div>
-            <p className="label-xs hidden text-paper/50 md:block">
-              {PROJECTS_COPY.reelHint}
-            </p>
-          </div>
-
-          <div
-            ref={viewportRef}
-            role="group"
-            aria-label={PROJECTS_COPY.showcaseHeading}
-            className={
-              pinned
-                ? "w-full overflow-hidden"
-                : "no-scrollbar w-full snap-x snap-mandatory overflow-x-auto"
-            }
-          >
+      <h2 className="sr-only">Selected Projects</h2>
+      <canvas ref={canvasRef} className="proj-webgl-canvas" aria-hidden="true" />
+      <div className="proj-reel-track">
+        {PROJECTS.map((project, i) => (
+          <article key={project.id} className="proj-reel-item">
             <div
-              ref={trackRef}
-              className="flex w-max items-stretch gap-4 px-5 pb-2 md:gap-8 md:px-12"
+              ref={(el) => {
+                cards.current[i] = el;
+              }}
+              data-proj-idx={i}
+              className="proj-reel-card"
             >
-              {PROJECTS.map((project, index) => (
-                <article key={project.id} className="shrink-0 snap-center">
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex(index)}
-                    aria-label={PROJECTS_COPY.cardAriaLabel.replace(
-                      "{title}",
-                      project.title,
-                    )}
-                    className="group relative block aspect-video w-[78vw] max-w-[420px] overflow-hidden bg-ink-soft text-left md:w-[54vw] md:max-w-[860px]"
+              <video
+                ref={(el) => {
+                  videos.current[i] = el;
+                }}
+                className="proj-reel-video"
+                src={mobile === null ? undefined : mobile ? project.mobileVideo : project.video}
+                poster={project.poster}
+                muted
+                loop
+                playsInline
+                preload={mobile && i < 2 ? "auto" : "metadata"}
+              />
+              <div className="proj-reel-scrim" aria-hidden="true" />
+              <div className="proj-reel-overlay">
+                <h3 className="proj-reel-title">{project.title}</h3>
+                {project.href ? (
+                  <a
+                    href={project.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="proj-reel-cta"
                   >
-                    <video
-                      data-project-video
-                      poster={project.poster}
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                      tabIndex={-1}
-                      className="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.05] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035]"
-                    >
-                      <source
-                        src={project.mobileVideo}
-                        media="(max-width: 767px)"
-                        type="video/mp4"
-                      />
-                      <source src={project.video} type="video/mp4" />
-                    </video>
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/15 to-ink/10 transition-opacity duration-500 group-hover:opacity-90"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-5 pb-6 text-center md:gap-4 md:pb-9">
-                      <span className="label-xs text-paper/60">
-                        {String(index + 1).padStart(2, "0")} /{" "}
-                        {String(PROJECTS.length).padStart(2, "0")}
-                      </span>
-                      <span className="font-heavy text-lg uppercase leading-tight tracking-[-0.01em] text-paper md:text-3xl">
-                        {project.title}
-                      </span>
-                      <span className="label-xs inline-flex items-center gap-2 rounded-full border border-paper/55 px-4 py-2 text-paper transition-colors duration-300 group-hover:bg-paper group-hover:text-ink">
-                        {PROJECTS_COPY.previewCta}
-                        <span aria-hidden="true">↗</span>
-                      </span>
-                    </span>
+                    <span>VIEW PROJECT</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <button type="button" className="proj-reel-cta" onClick={() => setLightbox(project)}>
+                    <span>VIEW PROJECT</span>
+                    <span aria-hidden="true">↗</span>
                   </button>
-                </article>
-              ))}
+                )}
+              </div>
             </div>
+          </article>
+        ))}
+      </div>
+      {lightbox && (
+        <div
+          className="proj-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightbox.title}
+          onClick={() => setLightbox(null)}
+        >
+          <div className="proj-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <div className="proj-lightbox-bar">
+              <span className="proj-lightbox-title">{lightbox.title}</span>
+              <button type="button" className="proj-lightbox-close" onClick={() => setLightbox(null)}>
+                Close ×
+              </button>
+            </div>
+            <video
+              className="proj-lightbox-video"
+              src={lightbox.video}
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+            />
           </div>
         </div>
-      </section>
-
-      {activeProject ? (
-        <ProjectLightbox
-          project={activeProject}
-          onClose={() => setActiveIndex(null)}
-        />
-      ) : null}
+      )}
     </section>
   );
 }

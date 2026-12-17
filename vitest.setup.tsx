@@ -106,3 +106,9 @@ vi.mock("next/image", () => ({
     return React.createElement("img", rest);
   },
 }));
+
+vi.mock("lenis/react", () => ({
+  __esModule: true,
+  ReactLenis: ({ children }: { children?: React.ReactNode }) => children ?? null,
+  useLenis: () => undefined,
+}));
