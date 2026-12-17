@@ -123,6 +123,7 @@ export type ServicesCopy = {
   quoteAttribution: string;
   support: SupportBlock[];
   readMoreLabel: string;
+  openAriaLabel: string;
   overlayCloseLabel: string;
   overlayTabsLabel: string;
   capabilitiesLabel: string;

@@ -107,6 +107,7 @@ export const SERVICES_COPY: ServicesCopy = {
     },
   ],
   readMoreLabel: "Read more",
+  openAriaLabel: "Open {title} details",
   overlayCloseLabel: "Close service details",
   overlayTabsLabel: "Switch service",
   capabilitiesLabel: "What's included",
