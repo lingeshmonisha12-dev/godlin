@@ -71,6 +71,18 @@ Object.defineProperty(window, "Image", {
   value: MockImage,
 });
 
+// jsdom does not implement media playback; tests spy on these when needed.
+Object.defineProperty(HTMLMediaElement.prototype, "play", {
+  writable: true,
+  configurable: true,
+  value: vi.fn().mockResolvedValue(undefined),
+});
+Object.defineProperty(HTMLMediaElement.prototype, "pause", {
+  writable: true,
+  configurable: true,
+  value: vi.fn(),
+});
+
 vi.mock("next/image", () => ({
   __esModule: true,
   default: (props: Record<string, unknown>) => {
