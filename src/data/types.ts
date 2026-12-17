@@ -127,3 +127,17 @@ export type ServicesCopy = {
   overlayTabsLabel: string;
   capabilitiesLabel: string;
 };
+
+export type ProjectsCopy = {
+  sectionLabel: string;
+  introWord: string;
+  introCaption: string;
+  showcaseLabel: string;
+  showcaseHeading: string;
+  reelHint: string;
+  cardAriaLabel: string;
+  previewCta: string;
+  viewLabel: string;
+  closeLabel: string;
+  modalHint: string;
+};
