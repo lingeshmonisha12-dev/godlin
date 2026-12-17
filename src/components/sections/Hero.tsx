@@ -56,7 +56,7 @@ export function Hero() {
       {/* Kicker */}
       <p
         data-hero-meta
-        className="label-xs absolute left-5 top-6 z-30 flex items-center gap-2 md:left-10 md:top-8"
+        className="label-xs absolute left-5 top-20 z-30 flex items-center gap-2 md:left-10 md:top-8"
       >
         <span
           aria-hidden="true"
@@ -125,7 +125,7 @@ export function Hero() {
         {/* Subtitle */}
         <p
           data-hero-meta
-          className="absolute left-5 top-[63%] z-20 w-[62%] text-[12px] leading-[1.45] text-ink/70 md:left-[calc(50%-22.5vw)] md:top-[calc(57%+86px)] md:w-[190px]"
+          className="absolute bottom-[15%] left-5 z-20 w-[64%] text-[12px] leading-[1.45] text-ink/70 md:bottom-auto md:left-10 md:top-[5.6rem] md:w-[220px]"
         >
           {SITE.hero.subtitle}
         </p>
