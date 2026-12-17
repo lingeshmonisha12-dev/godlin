@@ -75,6 +75,24 @@
   font-weight: 600;
 }
 
+@keyframes eye-blink {
+  0%,
+  42%,
+  58%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.12);
+  }
+}
+
+@utility animate-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eye-blink 1.6s var(--ease-in-out-quart) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

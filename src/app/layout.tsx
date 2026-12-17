@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { anton, archivo, inter, newsreader } from "./fonts";
 import { siteMetadata, personJsonLd } from "@/lib/seo";
+import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
+import { EyePreloader } from "@/components/layout/EyePreloader";
+import { SiteNav } from "@/components/layout/SiteNav";
 import "./globals.css";
 
 export const metadata: Metadata = siteMetadata();
@@ -23,7 +26,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }}
         />
-        {children}
+        <SmoothScrollProvider>
+          <EyePreloader />
+          <SiteNav />
+          {children}
+        </SmoothScrollProvider>
       </body>
     </html>
   );
