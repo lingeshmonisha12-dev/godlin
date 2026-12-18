@@ -1,3 +1,4 @@
+import { HeroAtmosphere, PortraitWheel } from "@/components/ui/CreativeMotion";
 import { SITE } from "@/data/site";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { PortraitParticles } from "@/components/ui/PortraitParticles";
@@ -7,6 +8,7 @@ export function Hero() {
   const { hero } = SITE;
   return (
     <section id="top" className="hero-viewport">
+      <HeroAtmosphere />
       <SiteNav />
       <div className="hero-stage">
         <h1 className="sr-only">
@@ -23,6 +25,7 @@ export function Hero() {
             </div>
           </div>
         </div>
+        <PortraitWheel />
         <p className="caption-scroll">
           {hero.captionLines.map((line, i) => (
             <span key={line}>

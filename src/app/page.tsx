@@ -6,10 +6,12 @@ import { ProjectShowcase } from "@/components/sections/ProjectShowcase";
 import { ProjectsIntro } from "@/components/sections/ProjectsIntro";
 import { Services } from "@/components/sections/Services";
 import { Footer } from "@/components/layout/Footer";
+import { CreativeMotion } from "@/components/ui/CreativeMotion";
 
 export default function Home() {
   return (
     <main>
+      <CreativeMotion />
       <Hero />
       <ProjectsIntro />
       <ProjectShowcase />

@@ -12,6 +12,9 @@ export function WordmarkSvg({
   className?: string;
   outline?: boolean;
 }) {
+  const previewPath = process.env.NODE_ENV === "development"
+    ? process.env.NEXT_PUBLIC_PREVIEW_WORDMARK
+    : undefined;
   return (
     <svg
       className={className}
@@ -23,9 +26,10 @@ export function WordmarkSvg({
       aria-hidden="true"
     >
       <path
-        d={WORDMARK_PATH}
-        fill={outline ? "none" : "#090909"}
-        stroke={outline ? "#646363" : undefined}
+        d={previewPath || WORDMARK_PATH}
+        transform={previewPath ? "translate(128 0) scale(.81 1)" : undefined}
+        fill={outline ? "none" : "#171a11"}
+        stroke={outline ? "#a69b68" : undefined}
         strokeWidth={outline ? 2.5 : undefined}
       />
     </svg>

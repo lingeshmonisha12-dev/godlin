@@ -123,38 +123,38 @@ export function EyePreloader() {
           </defs>
           <g className="eye-group">
             <g clipPath="url(#left-eye-clip)">
-              <rect x="40" y="30" width="205" height="125" fill="#FFFFFF" />
+              <rect x="40" y="30" width="205" height="125" fill="#fff4d6" />
               <g ref={pupilL}>
-                <circle cx="142" cy="92" r="32" fill="#070707" />
-                <circle cx="151" cy="84" r="3.2" fill="#FFFFFF" />
-                <circle cx="138" cy="88" r="2.2" fill="#FFFFFF" />
+                <circle cx="142" cy="92" r="32" fill="#101109" />
+                <circle cx="151" cy="84" r="3.2" fill="#fff4d6" />
+                <circle cx="138" cy="88" r="2.2" fill="#fff4d6" />
               </g>
-              <rect ref={lidTopL} x="40" y="18" width="205" height="78" fill="#000000" />
-              <rect ref={lidBotL} x="40" y="94" width="205" height="78" fill="#000000" />
+              <rect ref={lidTopL} x="40" y="18" width="205" height="78" fill="#171a11" />
+              <rect ref={lidBotL} x="40" y="94" width="205" height="78" fill="#171a11" />
             </g>
-            <path d="M54 98 C79 49, 148 41, 201 66 C219 75, 229 94, 225 107" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
-            <path d="M57 101 C64 117, 79 124, 102 128 C154 137, 203 128, 224 108" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M54 98 C79 49, 148 41, 201 66 C219 75, 229 94, 225 107" stroke="#fff4d6" strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M57 101 C64 117, 79 124, 102 128 C154 137, 203 128, 224 108" stroke="#fff4d6" strokeWidth="2.6" strokeLinecap="round" />
             <path d="M66 119 C96 135, 148 139, 198 128" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" strokeLinecap="round" />
             <g ref={lashL}>
-              <path d="M78 79 L76 89 M94 74 L93 84 M112 71 L111 81 M130 70 L130 80 M148 71 L149 81" stroke="#000000" strokeWidth="2" strokeLinecap="round" />
+              <path d="M78 79 L76 89 M94 74 L93 84 M112 71 L111 81 M130 70 L130 80 M148 71 L149 81" stroke="#171a11" strokeWidth="2" strokeLinecap="round" />
             </g>
           </g>
           <g className="eye-group">
             <g clipPath="url(#right-eye-clip)">
-              <rect x="475" y="30" width="205" height="125" fill="#FFFFFF" />
+              <rect x="475" y="30" width="205" height="125" fill="#fff4d6" />
               <g ref={pupilR}>
-                <circle cx="578" cy="92" r="32" fill="#070707" />
-                <circle cx="587" cy="84" r="3.2" fill="#FFFFFF" />
-                <circle cx="574" cy="88" r="2.2" fill="#FFFFFF" />
+                <circle cx="578" cy="92" r="32" fill="#101109" />
+                <circle cx="587" cy="84" r="3.2" fill="#fff4d6" />
+                <circle cx="574" cy="88" r="2.2" fill="#fff4d6" />
               </g>
-              <rect ref={lidTopR} x="475" y="18" width="205" height="78" fill="#000000" />
-              <rect ref={lidBotR} x="475" y="94" width="205" height="78" fill="#000000" />
+              <rect ref={lidTopR} x="475" y="18" width="205" height="78" fill="#171a11" />
+              <rect ref={lidBotR} x="475" y="94" width="205" height="78" fill="#171a11" />
             </g>
-            <path d="M495 107 C491 94, 501 75, 519 66 C572 41, 641 49, 666 98" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
-            <path d="M496 108 C517 128, 566 137, 618 128 C641 124, 656 117, 663 101" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M495 107 C491 94, 501 75, 519 66 C572 41, 641 49, 666 98" stroke="#fff4d6" strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M496 108 C517 128, 566 137, 618 128 C641 124, 656 117, 663 101" stroke="#fff4d6" strokeWidth="2.6" strokeLinecap="round" />
             <path d="M522 128 C572 139, 624 135, 654 119" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" strokeLinecap="round" />
             <g ref={lashR}>
-              <path d="M572 71 L571 81 M590 70 L590 80 M608 71 L609 81 M626 74 L627 84 M642 79 L644 89" stroke="#000000" strokeWidth="2" strokeLinecap="round" />
+              <path d="M572 71 L571 81 M590 70 L590 80 M608 71 L609 81 M626 74 L627 84 M642 79 L644 89" stroke="#171a11" strokeWidth="2" strokeLinecap="round" />
             </g>
           </g>
         </svg>

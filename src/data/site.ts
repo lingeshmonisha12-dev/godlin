@@ -58,8 +58,8 @@ export const SITE: SiteContent = {
     captionLines: ["SCROLL TO", "EXPLORE THE", "FRAMES"],
     subtitle:
       "I design and engineer digital products where clean code meets considered motion — from the first pixel to the production deploy.",
-    portraitSrc: "/images/portrait.webp",
-    portraitAlt: "Monochrome mock portrait placeholder of Lingesh",
+    portraitSrc: "/lingesh.webp",
+    portraitAlt: "Lingesh wearing sunglasses outdoors in golden sunlight",
   },
   contact: {
     kicker: "LET'S BUILD SOMETHING REAL",

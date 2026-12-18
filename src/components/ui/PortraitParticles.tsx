@@ -125,12 +125,12 @@ export function PortraitParticles({ src, alt }: { src: string; alt: string }) {
       off.height = Math.round(CARD_H);
       const octx = off.getContext("2d");
       if (!octx) return;
-      octx.drawImage(img, 94.08, 64.54, 353.14, 471.18);
+      const scale = Math.max(CARD_W / img.width, CARD_H / img.height);
+      octx.drawImage(img, (CARD_W - img.width * scale) / 2, 0, img.width * scale, img.height * scale);
       const { data, width, height } = octx.getImageData(0, 0, off.width, off.height);
       const list: Particle[] = [];
-      for (let y = Math.floor(64.54); y < Math.ceil(535.72); y += 3) {
-        for (let x = Math.floor(94.08); x < Math.ceil(94.08 + 353.14); x += 3) {
-          if (x < 0 || y < 0 || x >= width || y >= height) continue;
+      for (let y = 0; y < height; y += 3) {
+        for (let x = 0; x < width; x += 3) {
           const i = (y * width + x) * 4;
           const a = data[i + 3];
           if (a < 28) continue;
