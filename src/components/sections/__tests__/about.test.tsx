@@ -9,20 +9,20 @@ describe("About", () => {
     expect(screen.getByRole("heading", { level: 2, name: "About Me and Experience" })).toBeInTheDocument();
     expect(screen.getByText(ABOUT.label)).toBeInTheDocument();
     expect(container.querySelectorAll(".about-mline")).toHaveLength(7);
-    expect(screen.getByText("APPLICATION SECURITY")).toBeInTheDocument();
-    expect(screen.getByText("SOFTWARE")).toBeInTheDocument();
+    expect(screen.getByText("FINAL FRAME.")).toBeInTheDocument();
+    expect(screen.getByText("TO THE STORY.")).toBeInTheDocument();
     ABOUT.images.forEach((image) => {
       expect(screen.getByAltText(image.alt)).toBeInTheDocument();
     });
   });
 
-  it("renders bio links with external-safe attributes", () => {
+  it("links to services in the same tab", () => {
     render(<About />);
     const links = ABOUT.bio.filter((s) => s.type === "link");
     for (const seg of links) {
       const a = screen.getByRole("link", { name: new RegExp(seg.text) });
       expect(a).toHaveAttribute("href", seg.type === "link" ? seg.href : "");
-      expect(a).toHaveAttribute("target", "_blank");
+      expect(a).not.toHaveAttribute("target");
       expect(a.getAttribute("rel")).toContain("noopener");
     }
   });

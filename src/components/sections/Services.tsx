@@ -3,7 +3,7 @@
 import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { SERVICES } from "@/data/services";
+import { SERVICES, SERVICES_COPY } from "@/data/services";
 
 const DEFAULT_CLIP = "inset(20% 70% 20% 4%)";
 
@@ -20,14 +20,7 @@ function clipFor(el: Element | null | undefined): string {
 }
 
 function expandedTitle(title: string): string {
-  // Reference breaks long titles across lines in the overlay.
-  const map: Record<string, string> = {
-    "Web Development": "WEB\nDEVELOPMENT",
-    "Full-Stack Development": "FULL-STACK\nDEVELOPMENT",
-    "UI Development & Website Redesign": "UI DEVELOPMENT\n& WEBSITE\nREDESIGN",
-    "Dashboard & Admin Panel Development": "DASHBOARD &\nADMIN PANEL\nDEVELOPMENT",
-  };
-  return map[title] ?? title.toUpperCase();
+  return title.toUpperCase().replace(" ", "\n");
 }
 
 export function Services() {
@@ -296,7 +289,7 @@ export function Services() {
       <div className="services-container">
         <div className="services-top-row">
           <div className="services-top-left">
-            <p className="services-intro-quote">{`Recognition matters, but the work comes first.`}</p>
+            <p className="services-intro-quote">{SERVICES_COPY.quote}</p>
           </div>
           <div className="services-top-right">
             <hr className="services-top-rule" />
@@ -304,21 +297,19 @@ export function Services() {
               <div className="services-support-block">
                 <h3 className="services-support-label">
                   <span className="services-bullet" aria-hidden="true" />
-                  WHAT I BUILD
+                  {SERVICES_COPY.support[0].label}
                 </h3>
                 <p className="services-support-copy">
-                  I design and engineer modern web applications, full-stack systems, and refined
-                  digital interfaces built for speed and clarity.
+                  {SERVICES_COPY.support[0].body}
                 </p>
               </div>
               <div className="services-support-block">
                 <h3 className="services-support-label">
                   <span className="services-bullet" aria-hidden="true" />
-                  HOW I WORK
+                  {SERVICES_COPY.support[1].label}
                 </h3>
                 <p className="services-support-copy">
-                  Every build combines clean architecture, responsive craft, and security-first
-                  thinking — turning complex ideas into reliable products.
+                  {SERVICES_COPY.support[1].body}
                 </p>
               </div>
             </div>

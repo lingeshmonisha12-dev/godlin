@@ -5,12 +5,9 @@ import { useRef, type MouseEvent, type ReactNode } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { SITE } from "@/data/site";
 
-const SERVICE_LINKS = [
-  "Web Development",
-  "Full-Stack Development",
-  "UI & Website Redesign",
-  "Dashboards & Admin Panels",
-].map((label) => ({ label, href: "#services" }));
+import { SERVICES } from "@/data/services";
+
+const SERVICE_LINKS = SERVICES.map(({ title: label }) => ({ label, href: "#services" }));
 
 const EXPLORE_LINKS = [
   { label: "Selected Work", href: "#projects" },
@@ -119,9 +116,9 @@ export function Footer() {
       <div className="footer-card">
         <div className="footer-top">
           <p className="footer-tagline">
-            Your full-stack &amp;
+            Video editing &amp;
             <br />
-            security partner
+            graphic design
           </p>
           <a href="#contact" className="footer-contact-pill" onClick={(e) => go(e, "#contact")}>
             Contact

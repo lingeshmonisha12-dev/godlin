@@ -2,109 +2,97 @@ import type { Service, ServicesCopy } from "./types";
 
 export const SERVICES: Service[] = [
   {
-    id: "web-development",
-    title: "Web Development",
+    id: "video-editing",
+    title: "Video Editing",
     roman: "I",
-    label: "DESIGN → CODE",
-    tagline: "Fast, expressive websites",
-    summary:
-      "Editorial, motion-led websites built to load fast, rank well, and feel unmistakably yours.",
-    intro:
-      "I turn design systems into responsive, accessible websites where every transition earns its place — static-first where it helps, interactive where it matters.",
-    details:
-      "From single-page launches to multi-page content platforms, I build with semantic markup, modern CSS and a performance budget from the first commit. Motion, SEO and accessibility are part of the build, not an afterthought bolted on at the end.",
+    label: "EDIT",
+    tagline: "From footage to final cut",
+    summary: "I edit interviews, YouTube videos and reels, shaping the pace around the voice and the music.",
+    intro: "I start with the strongest moment in your footage and build the opening around it.",
+    details: "For a talking-head video, I cut pauses where they slow the story and keep the ones that give a line weight. Then I balance dialogue and music, match colour across shots and export for your chosen platforms.",
     capabilities: [
-      "Design-system implementation",
-      "Motion and scroll choreography",
-      "Technical SEO and metadata",
-      "Performance budgets and Core Web Vitals",
-      "Accessible, semantic markup",
+      "Footage selection",
+      "Rough and final cuts",
+      "Dialogue cleanup",
+      "Colour grading",
+      "Captions and exports"
     ],
     image: "/images/service-web-dev.jpg",
-    imageAlt: "Grayscale mock preview of a web development project",
+    imageAlt: "Placeholder artwork for Video Editing"
   },
   {
-    id: "full-stack-development",
-    title: "Full-Stack Development",
+    id: "graphic-design",
+    title: "Graphic Design",
     roman: "II",
-    label: "END → END",
-    tagline: "Products that outgrow their prototype",
-    summary:
-      "From data model to deployed interface — dependable APIs, resilient front ends and clean integrations.",
-    intro:
-      "I architect and ship complete products: database schema, API layer, authentication, front-end state and the deployment pipeline that ties them together.",
-    details:
-      "I favour boring, well-understood building blocks and use them precisely. That means typed contracts between layers, sensible validation at every boundary, and observability from day one so problems are found before users find them.",
+    label: "DESIGN",
+    tagline: "Posters, covers and thumbnails",
+    summary: "I design posters, thumbnails and campaign graphics that stay legible on a phone.",
+    intro: "I pick one thing the viewer should notice first, then use type, colour and spacing to lead the eye there.",
+    details: "I test thumbnail designs at feed size and crop poster layouts for stories, posts and banners. The headline, image and call to action each get room to breathe.",
     capabilities: [
-      "API and service design",
-      "Database modelling and migrations",
-      "Authentication and role-based access",
-      "Third-party and payment integrations",
-      "CI/CD and cloud deployment",
+      "Poster design",
+      "YouTube thumbnails",
+      "Cover artwork",
+      "Typography and layout",
+      "Platform-specific sizes"
     ],
     image: "/images/service-full-stack.jpg",
-    imageAlt: "Grayscale mock preview of a full-stack application",
+    imageAlt: "Placeholder artwork for Graphic Design"
   },
   {
-    id: "ui-redesign",
-    title: "UI Development & Website Redesign",
+    id: "motion-graphics",
+    title: "Motion Graphics",
     roman: "III",
-    label: "REDESIGN → REBUILD",
-    tagline: "A sharper face for an existing product",
-    summary:
-      "Auditing, rethinking and rebuilding tired interfaces into clear, modern, conversion-focused experiences.",
-    intro:
-      "I start with what's already working, then rebuild the rest — simplifying navigation, sharpening hierarchy and giving the product a visual language it can grow with.",
-    details:
-      "Redesigns fail when they stop at a new coat of paint. I work through content, component structure and interaction together, then implement the result responsively so the new interface holds up on every screen size.",
+    label: "MOTION",
+    tagline: "Type and graphics in motion",
+    summary: "I animate titles, captions and graphics to bring emphasis to a beat or a spoken line.",
+    intro: "I sketch the key frames first so you can review the look before I animate it.",
+    details: "I time each movement to the soundtrack and leave enough time to read every line. For recurring series, I keep the opening titles and name graphics consistent across episodes.",
     capabilities: [
-      "UX and interface audits",
-      "Component library rebuilding",
-      "Responsive layout systems",
-      "Typography and visual hierarchy",
-      "Conversion-focused landing pages",
+      "Title sequences",
+      "Animated captions",
+      "Logo animation",
+      "Lower thirds",
+      "Transitions"
     ],
     image: "/images/service-ui-redesign.jpg",
-    imageAlt: "Grayscale mock preview of a website redesign",
+    imageAlt: "Placeholder artwork for Motion Graphics"
   },
   {
-    id: "dashboard-admin",
-    title: "Dashboard & Admin Panel Development",
+    id: "social-media-content",
+    title: "Social Media Content",
     roman: "IV",
-    label: "DATA → CLARITY",
-    tagline: "Complex data, calm interfaces",
-    summary:
-      "Internal tools and analytics dashboards that turn dense operational data into quick, confident decisions.",
-    intro:
-      "I build admin experiences people actually want to open: clear information architecture, fast tables, thoughtful filters and states that never leave users guessing.",
-    details:
-      "Behind the interface sits a solid data layer — paginated queries, exportable reports, audit trails and granular permissions. The result is a tool that scales with the team instead of slowing it down.",
+    label: "SOCIAL",
+    tagline: "Creative for social campaigns",
+    summary: "I turn one brief into a set of reels, carousels and ads for a product launch or campaign.",
+    intro: "I plan a distinct job for each post, from introducing the product to showing how it works.",
+    details: "A launch might start with a short teaser, followed by a product demo and a carousel that answers common questions. I adapt the opening, copy and framing for each placement.",
     capabilities: [
-      "Data tables, filters and bulk actions",
-      "Analytics and reporting views",
-      "Role-based permissions and audit logs",
-      "Charts and data visualisation",
-      "CSV / PDF export workflows",
+      "Campaign concepts",
+      "Short-form scripts",
+      "Reels and Shorts",
+      "Carousel design",
+      "Ad variations"
     ],
     image: "/images/service-dashboard.jpg",
-    imageAlt: "Grayscale mock preview of an analytics dashboard",
-  },
+    imageAlt: "Placeholder artwork for Social Media Content"
+  }
 ];
 
 export const SERVICES_COPY: ServicesCopy = {
   heading: "Services",
-  kicker: "WHAT I CAN DO FOR YOU",
-  quote: "Recognition matters, but the work comes first.",
-  quoteAttribution: "A note I keep above my desk",
+  kicker: "WHAT I DO",
+  quote: "The first frame earns a second look.",
+  quoteAttribution: "Lingesh",
   support: [
     {
-      label: "WHAT I BUILD",
-      body: "Websites, web apps and internal tools that are quick to load, easy to maintain and designed around the people who use them every day.",
+      label: "WHAT I CREATE",
+      body: "I edit videos and design the graphics that go with them, from the thumbnail you click to the last frame you see."
     },
     {
       label: "HOW I WORK",
-      body: "Small feedback loops, clear communication and working software early. I ask questions before writing code and test the details before calling it done.",
-    },
+      body: "Send me your footage, references and deadline. I share a first cut or layout for feedback before finishing the details."
+    }
   ],
   readMoreLabel: "Read more",
   openAriaLabel: "Open {title} details",

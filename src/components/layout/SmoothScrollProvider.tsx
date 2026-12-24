@@ -25,7 +25,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       const h = window.innerHeight;
       if (w < 768 && Math.abs(w - lastWidth) < 2) return;
       lastWidth = w;
-      const scale = w < 768 ? Math.min(0.52, w / 1380) : Math.min(0.85, w / 1440, h / 900);
+      const scale = w < 768 ? Math.min(0.66, w / 960) : Math.min(0.85, w / 1440, h / 900);
       document.documentElement.style.setProperty("--echo-scale", scale.toFixed(4));
     };
     const tick = (time: number) => {

@@ -1,0 +1,112 @@
+.work-transition {
+  --scene-height: min(100svh, 142vw);
+  position: relative;
+  z-index: 3;
+  height: var(--scene-height);
+  pointer-events: none;
+}
+.work-pin {
+  position: sticky;
+  top: 0;
+  height: var(--scene-height);
+}
+.work-scene {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: #171a11 url("/work-transition.webp") center / cover no-repeat;
+}
+.work-scene video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The sign occupies x=197..263 and y=105..243 in the 480x270 frame.
+   Use the same centered cover scale as the video, including portrait crops. */
+.work-board {
+  --unit: max(calc(100cqw / 480), calc(100cqh / 270));
+  position: absolute;
+  left: calc(50% - 43 * var(--unit));
+  top: calc(50% - 30 * var(--unit));
+  width: calc(66 * var(--unit));
+  height: calc(138 * var(--unit));
+  border-radius: 999px;
+  background-color: #53542e;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-transition { opacity: 0; height: calc(var(--scene-height) + 210svh); }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  .work-transition { height: calc(var(--scene-height) + 145svh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-scene video { display: none; }
+}
+
+.work-scene .work-run {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  clip-path: inset(50%);
+}
+
+.landing-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.landing-burst > * { position: absolute; top: 50%; left: 50%; opacity: 0; }
+.landing-burst span {
+  display: grid;
+  place-items: center;
+  width: clamp(27px, 4.6cqw, 70px);
+  aspect-ratio: 1;
+  border: 1px solid #ffe7a6;
+  border-radius: 24%;
+  background: linear-gradient(145deg, #797648, #292c1c 64%);
+  color: #ffedb8;
+  font: 650 clamp(14px, 2.3cqw, 35px)/1 var(--font-inter), sans-serif;
+  box-shadow: 0 2px 0 #967b42, 0 0 16px #ffcb6659;
+}
+.landing-burst span:nth-child(3n) { color: #292c1c; background: linear-gradient(140deg,#fff2c8,#b49d61); }
+.landing-burst svg { width: 70%; }
+.landing-burst i {
+  width: clamp(6px, 1.3cqw, 22px);
+  height: 2px;
+  border-radius: 50%;
+  background: #fff4ca;
+  box-shadow: 0 0 7px 1px #ffbf51;
+}
+.landing-burst i:nth-child(3n) { width: 4px; height: 4px; }
+@container (max-width: 540px) {
+  .landing-burst span:nth-child(n+9) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-burst { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-scene { background: transparent; }
+  @media (max-aspect-ratio: 7/10) {
+    .work-pin { height: 100svh; display: grid; align-items: center; }
+    .work-scene { height: var(--scene-height); mask-image: linear-gradient(transparent, black 7%, black 93%, transparent); }
+  }
+  .work-scene > video:first-child {
+    position: absolute;
+    width: max(100cqw, 177.77778cqh);
+    height: max(100cqh, 56.25cqw);
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    mask-composite: intersect;
+  }
+  .editor-hero.work-entering .editor-layout [data-cue] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .editor-hero.work-replaced .editor-screen { visibility: hidden; }
+  .editor-hero.work-entering .editor-stage { animation: none; }
+}

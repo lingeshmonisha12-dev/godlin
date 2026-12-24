@@ -1,10 +1,89 @@
 "use client";
 
+import { PosterGallery, prints, films } from "./PosterGallery";
+import { AiGallery } from "./AiGallery";
 import { useLenis } from "lenis/react";
 import { useEffect, useRef, useState } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { CardGreeting, ShowreelCover, type CoverFrame } from "./ShowreelCover";
 import { PROJECTS } from "@/data/projects";
 import type { Project } from "@/data/types";
+
+const posterLift = 0.02;
+
+function PosterBoard({ board }: { board?: React.RefObject<HTMLCanvasElement | null> }) {
+  const local = useRef<HTMLCanvasElement>(null);
+  const ref = board ?? local;
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    let active = true;
+    let timer: number | undefined;
+    const images = ["design", ...prints, ...films].map(name => {
+      const img = new Image();
+      img.src = `/poster-${name}.webp`;
+      return img;
+    });
+    Promise.all(images.map(img => img.decode())).then(() => {
+      const [base, ...works] = images;
+      if (!active) return;
+      ctx.drawImage(base, 518, 0, 628, 941, 518, 0, 628, 941);
+      const glow = ctx.createRadialGradient(510, 90, 0, 510, 90, 720);
+      glow.addColorStop(0, "#704413");
+      glow.addColorStop(1, "#151308");
+      const shade = ctx.createLinearGradient(0, 525, 0, 734);
+      shade.addColorStop(0, "transparent");
+      shade.addColorStop(1, "#151308");
+      let index = 0;
+      function drawPanel(image: HTMLImageElement, right: boolean) {
+        if (!ctx) return;
+        ctx.save();
+        if (right) ctx.transform(-1, 0, 0, 1, 1672, 0);
+        const width = right ? 526 : 518;
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, 941);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, width, 941);
+        ctx.clip();
+        // Match the inclined top and left edges of the original print.
+        ctx.transform(1, -0.166, 0.105, 1, width - 500, 165);
+        ctx.shadowColor = "#ffbc54";
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = "#ffe2a0";
+        ctx.fillRect(-2, -2, 504, 664);
+        ctx.shadowBlur = 0;
+        // Mirror the frame only, keeping the film titles readable.
+        if (right) ctx.transform(-1, 0, 0, 1, 500, 0);
+        ctx.drawImage(image, 0, 0, 500, 660);
+        ctx.restore();
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 525, width, 416);
+        ctx.restore();
+      }
+      function paint() {
+        if (!canvas) return;
+        const left = index % prints.length;
+        const right = index % films.length;
+        drawPanel(works[left], false);
+        drawPanel(works[prints.length + right], true);
+        canvas.dataset.print = prints[left] + "-" + films[right];
+      }
+      paint();
+      timer = window.setInterval(() => {
+        if (document.hidden || canvas.getBoundingClientRect().bottom <= 0 ||
+            canvas.getBoundingClientRect().top >= window.innerHeight) return;
+        index++;
+        paint();
+      }, 3500);
+    }).catch(error => console.error("Could not load poster artwork", error));
+    return () => { active = false; window.clearInterval(timer); };
+  }, [ref]);
+  return <canvas ref={ref} width={1672} height={941} role="img"
+    aria-label="Lingesh between birthday posters and film posters for 96, Asuran, Vaaranam Aayiram and Iyarkai"
+    className={board ? "proj-reel-video" : "proj-lightbox-video"}
+    style={board ? { transform: `translateY(-${posterLift * 100}%)` } : { objectFit: "contain" }} />;
+}
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -44,16 +123,44 @@ precision mediump float;
 
 in vec2 v_uv;
 uniform sampler2D u_tex;
-uniform float u_alpha;
+uniform float u_cover;
+uniform float u_lift;
+uniform sampler2D u_left;
+uniform sampler2D u_right;
+uniform vec2 u_ready;
+
+// Map each tapered gold frame in the original artwork to portrait UVs.
+vec4 reel(vec4 base, sampler2D clip, vec2 p, float ready, bool right) {
+  if (ready < 0.5) return base;
+  float x = right ? 1573. - p.x : p.x - 262.;
+  float y = p.y - 509.;
+  float u = (x - 4.) / (278. + y * .028);
+  float halfHeight = mix(292., 249., u);
+  vec2 uv = vec2(u, .5 + y / (2. * halfHeight));
+  vec2 d = abs(uv - .5) * vec2(278., 2. * halfHeight) - vec2(119., halfHeight - 20.);
+  float edge = length(max(d, 0.));
+  if (edge > 21.) return base;
+  if (right) uv.x = 1. - uv.x;
+  return mix(texture(clip, uv), base, smoothstep(19., 21., edge));
+}
 
 out vec4 outColor;
 
 void main() {
-  vec4 color = texture(u_tex, v_uv);
+  if (u_cover > 0.5) {
+    // Match the SVG crop and footer without darkening the artwork twice.
+    vec2 pixel = vec2(226., 108.) + v_uv * vec2(1378., 750.);
+    outColor = texture(u_tex, pixel / vec2(1759., 894.));
+    outColor = reel(outColor, u_left, pixel, u_ready.x, false);
+    outColor = reel(outColor, u_right, pixel, u_ready.y, true);
+
+    return;
+  }
+  vec4 color = texture(u_tex, v_uv + vec2(0., u_lift));
   // Smooth bottom vignette inside the bent mesh itself (v_uv.y = 1.0 at bottom)
   float scrim = smoothstep(0.45, 1.0, v_uv.y) * 0.56;
   vec3 shaded = mix(color.rgb, vec3(0.0), scrim);
-  outColor = vec4(shaded, color.a * u_alpha);
+  outColor = vec4(shaded, color.a);
 }
 `;
 
@@ -107,17 +214,21 @@ function buildGrid(cols: number, rows: number) {
 /**
  * Vertical reel of autoplaying project videos. On desktop each card is drawn
  * through a WebGL2 mesh that bends with scroll velocity (ported from the
- * reference); on mobile / reduced motion the plain video elements show.
+ * reference); without WebGL2 or with reduced motion the plain video elements show.
  */
 export function ProjectShowcase() {
   const section = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  const posterRef = useRef<HTMLCanvasElement>(null);
+  const artwork = useRef<CoverFrame>(null);
+  const previews = useRef<(HTMLVideoElement | null)[]>([]);
   const velocity = useRef(0);
   const [webgl, setWebgl] = useState(false);
   const [mobile, setMobile] = useState<boolean | null>(null);
-  const [lightbox, setLightbox] = useState<Project | null>(null);
+  const [gallery, setGallery] = useState<number | null>(null);
+  const [lightbox, setLightbox] = useState<(Pick<Project, "title" | "video"> & { portrait?: boolean }) | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
@@ -156,6 +267,15 @@ export function ProjectShowcase() {
       (entries) => {
         entries.forEach((entry) => {
           const idx = Number(entry.target.getAttribute("data-proj-idx"));
+          if (idx === 0) {
+            for (const clip of previews.current) {
+              if (!clip) continue;
+              if (entry.isIntersecting && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                clip.play().catch(() => {});
+              } else clip.pause();
+            }
+            return;
+          }
           const video = videos.current[idx];
           if (!video) return;
           if (entry.isIntersecting) {
@@ -174,38 +294,9 @@ export function ProjectShowcase() {
     return () => io.disconnect();
   }, [mobile]);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
-        cards.current.filter(Boolean).forEach((el) => {
-          gsap.fromTo(
-            el,
-            { y: 24, opacity: 0.72 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.55,
-              ease: "power2.out",
-              force3D: true,
-              scrollTrigger: { trigger: el, start: "top 92%", once: true },
-            },
-          );
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope: section },
-  );
-
-  // WebGL renderer
+  // Share the curved reel across screen sizes, with native video as fallback.
   useEffect(() => {
-    if (
-      window.innerWidth < 768 ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = canvasRef.current;
     const host = section.current;
     if (!canvas || !host) return;
@@ -235,9 +326,10 @@ export function ProjectShowcase() {
     const uBend = gl.getUniformLocation(program, "u_bend");
     const uStrength = gl.getUniformLocation(program, "u_strength");
     const uTex = gl.getUniformLocation(program, "u_tex");
-    const uAlpha = gl.getUniformLocation(program, "u_alpha");
+    const uCover = gl.getUniformLocation(program, "u_cover");
+    const uLift = gl.getUniformLocation(program, "u_lift");
 
-    const textures = PROJECTS.map(() => {
+    const createTexture = () => {
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -256,12 +348,27 @@ export function ProjectShowcase() {
         new Uint8Array([10, 10, 10, 255]),
       );
       return tex;
+    };
+    const textures = PROJECTS.map(createTexture);
+    const reels = [createTexture(), createTexture()];
+    const times = [-1, -1];
+    const uReady = gl.getUniformLocation(program, "u_ready");
+    gl.useProgram(program);
+    gl.uniform1i(gl.getUniformLocation(program, "u_left"), 1);
+    gl.uniform1i(gl.getUniformLocation(program, "u_right"), 2);
+    reels.forEach((tex, index) => {
+      gl.activeTexture(gl.TEXTURE1 + index);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
     });
+    gl.activeTexture(gl.TEXTURE0);
 
+
+    let uploadedRevision = -1;
+    let uploadedPrint: string | undefined;
     let width = 0;
     let height = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
@@ -270,6 +377,11 @@ export function ProjectShowcase() {
     };
     resize();
     window.addEventListener("resize", resize);
+    const fallback = () => {
+      window.cancelAnimationFrame(raf);
+      setWebgl(false);
+    };
+    canvas.addEventListener("webglcontextlost", fallback);
     setWebgl(true);
 
     let bend = 0;
@@ -292,29 +404,59 @@ export function ProjectShowcase() {
       gl.bindVertexArray(vao);
       gl.uniform2f(uRes, width, height);
       gl.uniform1f(uBend, bend);
-      gl.uniform1f(uStrength, width < 768 ? 0.65 : 1);
+      gl.uniform1f(uStrength, 1);
       gl.uniform1i(uTex, 0);
       for (let i = 0; i < PROJECTS.length; i++) {
         const card = cards.current[i];
         const video = videos.current[i];
-        if (!card || !video) continue;
+        if (!card) continue;
         const r = card.getBoundingClientRect();
         if (r.bottom < -150 || r.top > height + 150) continue;
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, textures[i]);
-        if (video.readyState >= 2) {
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+        if (i === 0) {
+          previews.current.forEach((clip, index) => {
+            if (!clip || clip.readyState < 2 || times[index] === clip.currentTime) return;
+            gl.activeTexture(gl.TEXTURE1 + index);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, clip);
+            times[index] = clip.currentTime;
+          });
+          gl.activeTexture(gl.TEXTURE0);
+          gl.uniform2f(uReady, Number(times[0] >= 0), Number(times[1] >= 0));
+          const cover = artwork.current;
+          if (!cover) continue;
+          if (uploadedRevision !== cover.revision) {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cover.canvas);
+            uploadedRevision = cover.revision;
+            card.classList.add("is-textured");
+          }
+        } else if (i === 1) {
+          const poster = posterRef.current;
+          if (!poster?.dataset.print) continue;
+          if (uploadedPrint !== poster.dataset.print) {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, poster);
+            uploadedPrint = poster.dataset.print;
+            card.classList.add("is-textured");
+          }
+        } else {
+          if (!video || video.readyState < 2) continue;
+          if (!video.paused || !card.classList.contains("is-textured")) {  
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+            card.classList.add("is-textured");  
+          }
         }
         gl.uniform4f(uRect, r.left, r.top, r.width, r.height);
-        gl.uniform1f(uAlpha, 1);
+        gl.uniform1f(uCover, i === 0 ? 1 : 0);
+        gl.uniform1f(uLift, i === 1 ? posterLift : 0);
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
       }
     };
     raf = window.requestAnimationFrame(draw);
     return () => {
       window.cancelAnimationFrame(raf);
+      canvas.removeEventListener("webglcontextlost", fallback);
       window.removeEventListener("resize", resize);
-      textures.forEach((t) => gl.deleteTexture(t));
+      [...textures, ...reels].forEach((t) => gl.deleteTexture(t));
       gl.deleteBuffer(vbo);
       gl.deleteBuffer(ibo);
       gl.deleteVertexArray(vao);
@@ -334,6 +476,7 @@ export function ProjectShowcase() {
       <div className="proj-reel-track">
         {PROJECTS.map((project, i) => (
           <article key={project.id} className="proj-reel-item">
+            {i === 0 && <CardGreeting />}
             <div
               ref={(el) => {
                 cards.current[i] = el;
@@ -341,21 +484,25 @@ export function ProjectShowcase() {
               data-proj-idx={i}
               className="proj-reel-card"
             >
-              <video
+              {i === 0 ? <ShowreelCover artwork={artwork} previews={previews} open={setGallery} /> : <>
+              {i === 1 ? (
+                <PosterBoard board={posterRef} />
+              ) : <video
                 ref={(el) => {
                   videos.current[i] = el;
                 }}
                 className="proj-reel-video"
-                src={mobile === null ? undefined : mobile ? project.mobileVideo : project.video}
+                src={mobile === null ? undefined : project.video}
                 poster={project.poster}
                 muted
                 loop
                 playsInline
                 preload={mobile && i < 2 ? "auto" : "metadata"}
-              />
+              />}
               <div className="proj-reel-scrim" aria-hidden="true" />
+              </>}
               <div className="proj-reel-overlay">
-                <h3 className="proj-reel-title">{project.title}</h3>
+                <h3 className={i === 0 ? "sr-only" : "proj-reel-title"}>{project.title}</h3>
                 {project.href ? (
                   <a
                     href={project.href}
@@ -367,7 +514,7 @@ export function ProjectShowcase() {
                     <span aria-hidden="true">↗</span>
                   </a>
                 ) : (
-                  <button type="button" className="proj-reel-cta" onClick={() => setLightbox(project)}>
+                  <button type="button" className="proj-reel-cta" onClick={() => i === 0 ? setGallery(0) : setLightbox(project)}>
                     <span>VIEW PROJECT</span>
                     <span aria-hidden="true">↗</span>
                   </button>
@@ -377,17 +524,18 @@ export function ProjectShowcase() {
           </article>
         ))}
       </div>
-      {lightbox && (
+      {gallery !== null && <AiGallery initial={gallery} close={() => setGallery(null)} />}
+      {lightbox === PROJECTS[1] ? <PosterGallery close={() => setLightbox(null)} /> : lightbox && (
         <div
           className="proj-lightbox"
           role="dialog"
           aria-modal="true"
-          aria-label={lightbox.title}
+          aria-labelledby="project-dialog-title"
           onClick={() => setLightbox(null)}
         >
-          <div className="proj-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+          <div className="proj-lightbox-inner" data-portrait={lightbox.portrait} onClick={(e) => e.stopPropagation()}>
             <div className="proj-lightbox-bar">
-              <span className="proj-lightbox-title">{lightbox.title}</span>
+              <span id="project-dialog-title" className="proj-lightbox-title">{lightbox.title}</span>
               <button type="button" className="proj-lightbox-close" onClick={() => setLightbox(null)}>
                 Close ×
               </button>
@@ -396,7 +544,7 @@ export function ProjectShowcase() {
               className="proj-lightbox-video"
               src={lightbox.video}
               autoPlay
-              muted
+              muted={!lightbox.portrait}
               loop
               playsInline
               controls

@@ -10,23 +10,14 @@ export function getSiteUrl(): string {
 
 export const SITE: SiteContent = {
   name: "Lingesh",
-  role: "Full-Stack Developer",
+  role: "Video Editor & Graphic Designer",
   wordmark: "LINGESH",
-  title: "Lingesh — Full-Stack Developer & Digital Experience Builder",
-  description:
-    "Portfolio of Lingesh, a full-stack developer crafting fast, expressive web experiences and scalable software — from first pixel to production deploy.",
-  keywords: [
-    "Lingesh",
-    "Full-Stack Developer",
-    "Web Developer",
-    "Portfolio",
-    "UI Development",
-    "Application Security",
-    "Web Performance",
-  ],
+  title: "Lingesh — Video Editor & Graphic Designer",
+  description: "Explore Lingesh’s video edits, motion graphics and graphic design for reels, YouTube, brand campaigns and social media.",
+  keywords: ["Lingesh", "Video Editing", "Graphic Design", "Motion Graphics", "Social Media Content", "Reels", "YouTube Thumbnails"],
   canonicalUrl: getSiteUrl(),
   contactEmail: "hello@example.com",
-  ogImage: "/images/showcase.jpg",
+  ogImage: "/lingesh.webp",
   socials: [
     {
       id: "github",
@@ -54,24 +45,23 @@ export const SITE: SiteContent = {
     },
   ],
   hero: {
-    kicker: "FULL-STACK DEVELOPER",
-    captionLines: ["SCROLL TO", "EXPLORE THE", "FRAMES"],
-    subtitle:
-      "I design and engineer digital products where clean code meets considered motion — from the first pixel to the production deploy.",
+    kicker: "VIDEO EDITOR & GRAPHIC DESIGNER",
+    captionLines: ["VIDEO EDITOR", "& GRAPHIC", "DESIGNER"],
+    subtitle: "I cut footage, animate type and design graphics for creators and brands.",
     portraitSrc: "/lingesh.webp",
     portraitAlt: "Lingesh wearing sunglasses outdoors in golden sunlight",
   },
   contact: {
-    kicker: "LET'S BUILD SOMETHING REAL",
-    heading: "GET IN TOUCH",
+    kicker: "VIDEO EDITING & GRAPHIC DESIGN",
+    heading: "START A PROJECT",
     intro:
-      "Have a project, a role, or an idea worth shipping? Tell me a little about it — I read every message.",
+      "Tell me what you want to create, where it will appear and when you need it.",
     nameLabel: "NAME",
     emailLabel: "EMAIL",
     messageLabel: "MESSAGE",
     namePlaceholder: "Your name",
     emailPlaceholder: "you@example.com",
-    messagePlaceholder: "Tell me about your project, timeline or idea...",
+    messagePlaceholder: "What do you need, where will it run, and when is it due?",
     submitLabel: "SEND MESSAGE",
     submittingLabel: "SENDING...",
     successTitle: "Message sent.",
@@ -82,17 +72,17 @@ export const SITE: SiteContent = {
       "Something went wrong and your message wasn't sent. Please try again, or email hello@example.com.",
     unconfiguredTitle: "Contact form isn't connected yet",
     unconfiguredCopy:
-      "This form isn't wired to a backend in this build. Email {email} or reach out on socials instead.",
+      "For editing or design enquiries, email {email} with your brief and deadline.",
     teaserLead: "LET'S",
-    teaserTail: "COOK",
+    teaserTail: "CREATE",
     imageSrc: "/images/showcase.jpg",
     imageAlt: "Monochrome mock editorial showcase image",
   },
   footer: {
-    tagline: "Let's build something real.",
+    tagline: "Video editing & graphic design.",
     contactLabel: "Start a conversation",
     copyright: "© 2026 Lingesh. All rights reserved.",
-    wordmarkNote: "Full-stack developer — building for the web.",
+    wordmarkNote: "Video editor & graphic designer.",
   },
   preloaderLabel: "Loading portfolio",
   notFound: {

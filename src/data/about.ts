@@ -2,14 +2,15 @@ import type { AboutContent } from "./types";
 
 export const ABOUT: AboutContent = {
   heading: "About & Experience",
-  label: "THE PERSON BEHIND THE CODE",
+  label: "BEHIND THE EDIT",
   manifesto: [
-    "I BUILD AND SHIP",
-    "DIGITAL PRODUCTS —",
-    "FROM WEB EXPERIENCES",
-    "TO APPLICATION SECURITY,",
-    "TURNING COMPLEX IDEAS",
-    "INTO SCALABLE SOFTWARE.",
+    "I EDIT VIDEO",
+    "AND DESIGN GRAPHICS",
+    "FROM FIRST CUT TO",
+    "FINAL FRAME.",
+    "I MATCH THE RHYTHM",
+    "OF EACH CUT",
+    "TO THE STORY."
   ],
   images: [
     {
@@ -26,33 +27,19 @@ export const ABOUT: AboutContent = {
     },
   ],
   bio: [
-    {
-      type: "text",
-      text: "I'm Lingesh, a full-stack developer who likes the whole stack: thoughtful interfaces, dependable APIs and the quiet engineering that keeps both fast. I care about the details most people never notice — the timing of a transition, the clarity of an error message, the weight of a word.",
-    },
-    {
-      type: "text",
-      text: " Right now this site runs on clearly-labelled mock content; explore ",
-    },
-    {
-      type: "link",
-      text: "a sample project",
-      href: "https://example.com/",
-    },
-    {
-      type: "text",
-      text: " to preview how real case studies will appear here soon.",
-    },
+    { type: "text", text: "I’m Lingesh, a video editor and graphic designer. I love the moment a cut lands on a beat, or a line of type changes how a scene feels. I edit reels and longer videos, then design the covers, titles and social posts that go with them. " },
+    { type: "link", text: "Explore my services", href: "#services" },
+    { type: "text", text: "." },
   ],
   asideLabel: "Experience and Focus",
   asideItems: [
     {
       term: "Focus",
-      detail: "Full-stack web, UI engineering and application security",
+      detail: "Video editing, motion graphics and graphic design",
     },
     {
       term: "Approach",
-      detail: "Design-minded, performance-first and detail-obsessed",
+      detail: "Story first, then rhythm, colour and type",
     },
     {
       term: "Currently",

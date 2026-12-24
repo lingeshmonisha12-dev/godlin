@@ -1,0 +1,171 @@
+.hero-viewport.editor-hero {
+  display: block;
+  height: 100svh;
+  min-height: 540px;
+  isolation: isolate;
+  overflow: hidden;
+  background: #171a11;
+  color: #fff2cd;
+  font: 500 1rem/1.4 var(--font-inter),sans-serif;
+}
+/* Frame only the foliage at the outer edges of the existing portrait. */
+.hero-viewport.editor-hero::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  display: block;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #171a1159, transparent 15%, #171a114d 46%, #101209eb 100%),
+    radial-gradient(ellipse at 15% 34%, #171a1199, transparent 44%),
+    linear-gradient(100deg, transparent 20%, #46482a 44%, #292c1c 58%, transparent 80%),
+    url("/lingesh.webp") left top / 175% auto no-repeat;
+  filter: blur(5px);
+  mask-image: linear-gradient(100deg, #000 32%, transparent 49%);
+}
+.editor-layout::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background:
+    linear-gradient(to bottom, #292c1c44, #171a1133 45%, #0d1009ec),
+    linear-gradient(to right, #292c1c 51%, transparent 80%),
+    url("/lingesh.webp") right top / 280% auto no-repeat;
+}
+.editor-hero + .projects-section .projects-echo-stage { display: none; }
+.editor-layout { position: absolute; inset: 0; }
+.editor-stage {
+  position: absolute;
+  top: 50%;
+  width: min(92vw, 144svh);
+  left: 50%;
+  transform: translate(-52%, -50%);
+  display: block;
+  aspect-ratio: 16/9;
+  container-type: inline-size;
+}
+.editor-screen {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  mask-image: linear-gradient(to right,transparent 6%,#000 39%,#000 79%,transparent 99%),linear-gradient(transparent,#000 8%,#000 92%,transparent);
+  mask-composite: intersect;
+}
+.editor-screen img, .editor-screen video { display: block; width: 100%; height: auto; }
+.editor-screen video { position: absolute; inset: 0; opacity: 0; }
+.editor-layout [data-cue] { opacity: 0; pointer-events: none; }
+.editor-stage span[data-cue] {
+  display: block;
+  font: 450 6.6cqw/.91 var(--font-serif), Georgia, serif;
+  color: #fff5dc;
+  letter-spacing: -.055em;
+  text-shadow: 0 3px 20px #171a11aa;
+}
+.editor-name {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: url(#wave-silhouette);
+}
+.editor-name > div { position: absolute; inset: -8% 0 auto; overflow: hidden; }
+.editor-name span[data-cue] {
+  text-align: center;
+  font-size: 17cqw;
+  line-height: 1.1;
+  padding-top: .06em;
+}
+.editor-stage [data-cue="left"], .editor-stage [data-cue="right"] { position: absolute; }
+.editor-stage [data-cue="left"] { left: 1%; top: 31%; }
+.editor-stage [data-cue="right"] { right: 3%; top: 24%; }
+.editor-layout .editor-work {
+  position: absolute;
+  bottom: clamp(16px, 4svh, 48px);
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 1px solid #f2e3bdbd;
+  border-radius: 999px;
+  white-space: nowrap;
+  text-decoration: none;
+  background: #171a1166;
+  color: #fff2d2;
+  font-weight: 500;
+  font-size: clamp(14px, 1.15vw, 18px);
+  transition: background .4s, border-color .4s;
+}
+.editor-layout .editor-work:hover { background: #46482a99; border-color: #fff2d2; }
+@media (prefers-reduced-motion: no-preference) {
+  .editor-hero.is-pointing .editor-stage,
+  .editor-hero.is-pointing .editor-layout::before,
+  .editor-hero.is-pointing::before {
+    animation: hero-scroll-up 1.16s cubic-bezier(.33, 0, .2, 1);
+  }
+  @keyframes hero-scroll-up {
+    0%, 100% { translate: 0 0; }
+    42%, 60% { translate: 0 max(-3svh, -26px); }
+
+  }
+}
+.editor-layout .editor-work:focus-visible {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  outline: 3px solid #fff2ad;
+  outline-offset: 4px;
+}
+.editor-stage:has(.editor-screen:focus-visible) { outline: 2px solid #fff2ad; }
+@media (max-aspect-ratio: 6/5), (max-width: 767px) {
+  .hero-viewport.editor-hero::before { background-size: auto, auto, auto, max(175%, 125svh) auto; }
+  .hero-viewport.editor-hero { height: auto; min-height: 0; }
+  .editor-layout { position: relative; padding: 110px 0 100px; }
+  .editor-stage { position: relative; top: auto; width: 94%; left: auto; margin: 0 auto; transform: translateX(-2%); }
+  .editor-screen { mask-image: linear-gradient(transparent,#000 8%,#000 94%,transparent); }
+  .editor-layout .editor-work { bottom: 24px; }
+}
+@media (max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .editor-layout .editor-work { opacity: 1; pointer-events: auto; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero-viewport.editor-hero { height: 100svh; min-height: 440px; }
+  .editor-layout { height: 100%; padding: 0; }
+  .editor-stage {
+    position: absolute;
+    width: min(173vw, 96svh);
+    top: 54%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .editor-screen { mask-image: linear-gradient(transparent, black 14%, black 86%, transparent); }
+  .editor-name { clip-path: none; }
+  .editor-name > div { top: -13%; }
+  .editor-name span[data-cue] { font-size: min(19vw, 12svh); }
+  .editor-stage span:is([data-cue="left"], [data-cue="right"]) {
+    top: -10%;
+    font-size: min(11vw, 7svh);
+    text-shadow: 0 2px 12px #101209;
+  }
+  .editor-stage [data-cue="left"] { left: calc(50% - 44vw); }
+  .editor-stage [data-cue="right"] { right: calc(50% - 44vw); text-align: right; }
+  .editor-stage [data-cue="right"] br { display: none; }
+  .editor-stage [data-cue="right"] { word-spacing: .12em; }
+  .editor-layout .editor-work { bottom: max(7svh, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .hero-viewport.editor-hero { height: 100svh; min-height: 0; }
+  .editor-layout { position: absolute; padding: 0; }
+  .editor-stage { position: absolute; top: 51%; left: 50%; width: min(92vw, 129svh); transform: translate(-50%, -50%); }
+  .editor-layout .editor-work { bottom: 4px; min-height: 44px; padding: 8px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor-screen { cursor: default; }
+  .editor-layout .editor-work { transition: none; }
+}

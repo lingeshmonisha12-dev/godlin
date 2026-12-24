@@ -8,7 +8,7 @@ describe("Services", () => {
   it("renders the heading and four numbered cards from data", () => {
     render(<Services />);
     expect(screen.getByRole("heading", { level: 2, name: "SERVICES" })).toBeInTheDocument();
-    expect(screen.getByText("Recognition matters, but the work comes first.")).toBeInTheDocument();
+    expect(screen.getByText("The first frame earns a second look.")).toBeInTheDocument();
     SERVICES.forEach((service, i) => {
       expect(screen.getByRole("heading", { level: 3, name: service.title })).toBeInTheDocument();
       expect(screen.getByText(service.summary)).toBeInTheDocument();

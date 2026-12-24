@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { anton, archivo, inter, newsreader } from "./fonts";
 import { siteMetadata, personJsonLd } from "@/lib/seo";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
-import { EyePreloader } from "@/components/layout/EyePreloader";
+import { PortfolioIntro } from "@/components/layout/PortfolioIntro";
 import "./globals.css";
 
 export const metadata: Metadata = siteMetadata();
@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }}
         />
         <SmoothScrollProvider>
-          <EyePreloader />
+          <PortfolioIntro />
           {children}
         </SmoothScrollProvider>
       </body>

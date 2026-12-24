@@ -278,24 +278,41 @@ html {
 }
 @media (max-width: 767px) {
   :root {
-    --echo-scale: 0.283;
+    --echo-scale: 0.42;
   }
+  /* Keep the whole wordmark inside the mobile hero. The projects
+     section only renders its continuation on larger screens. */
   .hero-viewport {
-    height: clamp(390px, 56svh, 520px);
-    min-height: 380px;
-    overflow-x: clip;
-    overflow-y: visible;
+    height: calc(88px + 1000px * var(--echo-scale));
+    min-height: 0;
+    align-items: flex-start;
+    overflow: hidden;
   }
-  .caption-scroll {
-    left: 340px;
-    top: 430px;
-    font-size: 28px;
-    line-height: 0.9;
+  .hero-stage {
+    top: 88px;
+    transform-origin: center top;
+    transform: scale(var(--echo-scale)) translate(-33px, -105px);
+  }
+  .hero-echo-base, .hero-echo-outline {
+    left: 303px;
+    top: 704px;
+    width: 900px;
+    height: auto;
+  }
+  .hero-echo-base:has(path[transform]), .hero-echo-outline:has(path[transform]) {
+    left: 225px;
+    width: 1112px;
+  }
+  .hero-stage .caption-scroll {
+    left: 346px;
+    top: 122px;
+    font-size: 30px;
+    line-height: 1;
   }
   .index-counter {
-    left: 1055px;
-    top: 245px;
-    font-size: 20px;
+    left: 1110px;
+    top: 125px;
+    font-size: 26px;
   }
   .site-nav {
     padding: 18px 18px 0;
@@ -811,53 +828,20 @@ html.lenis body {
     font-size: clamp(46px, 16.8vw, 110px);
   }
 }
-.eye-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: all;
-  overflow: hidden;
+.portfolio-intro {position:fixed;inset:0;height:100dvh;z-index:9999;overflow:hidden;background:black;touch-action:none}
+.road-world,.road-forest,.road-world canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.road-world {opacity:0}
+.road-forest {background:linear-gradient(110deg,#ffd38226,transparent 43%),url(/intro/forest.png) center bottom/cover;inset:-2% -4% 0;width:108%;height:102%}
+.road-type {position:absolute;left:5%;top:1%;width:90%;height:min(68vh,55vw);font:500px var(--font-anton),sans-serif;fill:#f2e8d0;overflow:visible;filter:drop-shadow(0 0 22px #ffc56655)}
+.road-type text {opacity:0}
+.portfolio-intro button,.editor-hero .road-replay {position:absolute;z-index:15;right:3%;bottom:4%;background:#11140e80;border:1px solid #f2e8d060;border-radius:32px;color:#f2e8d0;font:500 12px var(--font-inter),sans-serif;padding:10px 16px;cursor:pointer}
+.editor-hero .road-replay {z-index:101;right:auto;left:3%;bottom:auto;top:5%;pointer-events:auto}
+@media(max-aspect-ratio:1/1){
+  .road-type{top:14%;height:min(42svh,90vw)}
+  .editor-hero .road-replay{top:max(6px,env(safe-area-inset-top));left:3%;padding:0 10px;min-height:44px;font-size:11px}
+  .portfolio-intro button{bottom:max(2svh,env(safe-area-inset-bottom));min-height:44px}
 }
-.eye-curtain {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 50.5%;
-  background-color: #171a11;
-  transform: translateZ(0);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  will-change: transform;
-}
-.eye-curtain-top {
-  top: 0;
-}
-.eye-curtain-bottom {
-  bottom: 0;
-}
-.eye-preloader-stage {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  transform-origin: center center;
-  will-change: transform, opacity;
-}
-.eye-preloader-svg {
-  width: min(84vw, 680px);
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-@media (max-width: 767px) {
-  .eye-preloader-svg {
-    width: min(88vw, 420px);
-  }
-}
+@media(prefers-reduced-motion:reduce){.editor-hero .road-replay{display:none}}
 .projects-section {
   --proj-bg: #171a11;
   --proj-ink: #171a11;
@@ -883,14 +867,7 @@ html.lenis body {
   overflow: hidden;
   transform: translateZ(0);
 }
-.work-portal-fill {
-  background-color: #171a11;
-  opacity: 0;
-  z-index: 9;
-  will-change: opacity;
-}
-.projects-echo-stage,
-.work-portal-fill {
+.projects-echo-stage {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -1015,9 +992,6 @@ html.lenis body {
   .projects-echo-stage {
     display: none;
   }
-  .work-portal-fill {
-    inset: -4px;
-  }
   .projects-intro {
     padding: 0 20px 24px;
   }
@@ -1097,8 +1071,8 @@ html.lenis body {
   object-fit: cover;
   display: block;
 }
-.proj-showcase-section.is-webgl .proj-reel-scrim,
-.proj-showcase-section.is-webgl .proj-reel-video {
+.proj-showcase-section.is-webgl .is-textured .proj-reel-scrim,
+.proj-showcase-section.is-webgl .is-textured .proj-reel-video {
   opacity: 0;
   pointer-events: none;
 }
@@ -1235,18 +1209,18 @@ button.proj-reel-cta {
 }
 @media (max-width: 767px) {
   .proj-webgl-canvas {
-    display: none;
+    height: 100dvh;
   }
   .proj-showcase-section {
-    margin-top: -38lvh;
-    padding: 0 12px 90px;
+    margin-top: 0;
+    padding: 6svh 12px 90px;
     z-index: 12;
   }
   .proj-reel-track {
     gap: 24px;
   }
   .proj-reel-card {
-    width: 88vw;
+    width: 92vw;
     aspect-ratio: 16/9;
     transform: translateZ(0);
     -webkit-backface-visibility: hidden;

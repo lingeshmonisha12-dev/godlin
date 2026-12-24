@@ -20,15 +20,21 @@ describe("mock data", () => {
     expect(SITE.socials.every((s) => s.href.startsWith("https://"))).toBe(true);
   });
 
-  it("has 8 unique mock projects with local media paths and null hrefs", () => {
+  it("has 8 unique projects with local media paths and null hrefs", () => {
     expect(PROJECTS).toHaveLength(8);
     expect(new Set(PROJECTS.map((p) => p.id)).size).toBe(8);
     for (const [i, p] of PROJECTS.entries()) {
+      if (i === 0) {
+        expect(p.title).toBe("AI Video Specialist");
+        expect(p.video).toBe("/videos/amc-teashop.mp4");
+        continue;
+      }
       expect(p.video).toBe(`/videos/opt/proj-${i + 1}.mp4`);
       expect(p.mobileVideo).toBe(`/videos/mobile/proj-${i + 1}.mp4`);
       expect(p.poster).toBe(`/videos/posters/proj-${i + 1}.jpg`);
       expect(p.href).toBeNull();
-      expect(p.title).toContain("MOCK PROJECT 0" + (i + 1));
+      if (i === 1) expect(p.title).toBe("Posters");
+      else expect(p.title).toContain("SAMPLE 0" + (i + 1));
     }
   });
 
@@ -42,7 +48,7 @@ describe("mock data", () => {
   });
 
   it("has about content with 3 images and an inline link segment", () => {
-    expect(ABOUT.label).toBe("THE PERSON BEHIND THE CODE");
+    expect(ABOUT.label).toBe("BEHIND THE EDIT");
     expect(ABOUT.images).toHaveLength(3);
     expect(ABOUT.manifesto.length).toBeGreaterThanOrEqual(4);
     expect(ABOUT.bio.some((s) => s.type === "link")).toBe(true);

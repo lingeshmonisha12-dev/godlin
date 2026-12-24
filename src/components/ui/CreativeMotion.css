@@ -147,69 +147,9 @@
   color: #ffe6ae;
   background: linear-gradient(140deg,#595335,#222515 56%,#34311a);
 }
-.hero-stage .caption-scroll { left: 174px; }
-@media (max-width: 767px) {
-  .hero-stage .caption-scroll { left: 260px; top: 265px; }
-}
-
-.hero-atmosphere {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  color: #e2c986;
-}
-.hero-prop {
-  position: absolute;
-  width: clamp(50px, 6vw, 110px);
-  filter: drop-shadow(1px 3px 0 #584624) drop-shadow(3px 9px 7px #10110999);
-  animation: prop-float 6s ease-in-out infinite alternate;
-  opacity: .8;
-}
-.prop-0 { left: 8%; top: 16%; width: clamp(90px, 10vw, 165px); --angle: -14deg; }
-.prop-1 { right: 9%; top: 22%; --angle: 12deg; width: 8vw; }
-.prop-2 { right: 6%; top: 56%; --angle: -9deg; width: 9vw; }
-.prop-3 { left: 4%; top: 47%; --angle: 14deg; width: 5vw; }
-.prop-4 { left: 27%; top: 9%; --angle: 6deg; width: 4vw; }
-.prop-5 { right: 21%; top: 43%; --angle: 16deg; width: 4vw; }
-.prop-6 { left: 21%; top: 34%; --angle: -9deg; width: 5vw; }
-.edit-head { animation: scrub 3.6s ease-in-out infinite alternate; }
-.sound-level { transform-origin: center; animation: meter .75s ease-in-out infinite alternate; }
-.record-dot { animation: blink 1.5s ease-in-out infinite alternate; }
-.hero-atmosphere i {
-  position: absolute;
-  width: 3px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #ffe3a0;
-  box-shadow: 0 0 8px 2px #ffda7566;
-  animation: gold-drift linear infinite;
-}
-.hero-atmosphere i:nth-of-type(5n) {
-  width: 16px;
-  clip-path: polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
-}
-.hero-atmosphere i:nth-of-type(7n) { width: 10px; filter: blur(4px); }
-@keyframes prop-float {
-  from { transform: perspective(400px) translate(-4px,-10px) rotate(var(--angle)) rotateY(-17deg); }
-  to { transform: perspective(400px) translate(7px,12px) rotate(calc(var(--angle) + 12deg)) rotateY(21deg); }
-}
-@keyframes scrub { to { transform: translateX(74px); } }
-@keyframes meter { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
-@keyframes blink { to { opacity: .24; } }
-@keyframes gold-drift {
-  0% { opacity: 0; transform: translate(0,45px); }
-  43% { opacity: .9; }
-  100% { opacity: 0; transform: translate(28px,-85px) rotate(90deg); }
+@media (min-width: 768px) {
+  .hero-stage .caption-scroll { left: 174px; }
 }
 @media (max-width: 767px) {
-  .prop-0 { width: 16vw; top: 14%; }
-  .prop-1 { width: 14vw; top: 18%; }
-  .prop-2 { top: 65%; }
-  .prop-3 { top: 60%; width: 9vw; }
-  .prop-4, .prop-5, .prop-6 { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-atmosphere * { animation: none; }
-  .hero-atmosphere i { opacity: .35; }
+  .orbit-coin > div { width: 90px; height: 90px; left: 355px; top: 205px; }
 }

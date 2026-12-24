@@ -165,33 +165,31 @@ export function About() {
         <div className="about-manifesto">
           <div className="about-manifesto-lines" aria-label="About manifesto">
             <div className="about-mline about-mline-1">
-              <span className="about-w-light">I BUILD AND SHIP </span>
+              <span className="about-w-light">{ABOUT.manifesto[0]} </span>
               <Thumb item={t1} />
             </div>
             <div className="about-mline about-mline-2">
-              <span className="about-w-bold">DIGITAL PRODUCTS FROM</span>
+              <span className="about-w-bold">{ABOUT.manifesto[1]}</span>
             </div>
             <div className="about-mline about-mline-3">
               <Thumb item={t2} />
-              <span className="about-w-bold"> WEB EXPERIENCES </span>
-              <span className="about-w-light">TO</span>
+              <span className="about-w-bold"> {ABOUT.manifesto[2]}</span>
             </div>
             <div className="about-mline about-mline-4">
-              <span className="about-w-bold">APPLICATION SECURITY</span>
+              <span className="about-w-bold">{ABOUT.manifesto[3]}</span>
             </div>
             <div className="about-mline about-mline-5">
-              <span className="about-w-light">TURNING </span>
-              <span className="about-w-bold">COMPLEX IDEAS </span>
+              <span className="about-w-light">{ABOUT.manifesto[4]} </span>
               <Thumb item={t3} />
             </div>
           </div>
           <div className="about-manifesto-lower">
             <div className="about-manifesto-tail">
               <div className="about-mline about-mline-6">
-                <span className="about-w-light">INTO SCALABLE</span>
+                <span className="about-w-light">{ABOUT.manifesto[5]}</span>
               </div>
               <div className="about-mline about-mline-7">
-                <span className="about-w-light">SOFTWARE</span>
+                <span className="about-w-light">{ABOUT.manifesto[6]}</span>
               </div>
             </div>
           </div>
@@ -205,7 +203,7 @@ export function About() {
                 <a
                   key={i}
                   href={seg.href}
-                  target="_blank"
+                  target={seg.href.startsWith("#") ? undefined : "_blank"}
                   rel="noopener noreferrer"
                   className="about-project-link"
                 >

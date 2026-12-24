@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { SITE } from "@/data/site";
 import { SiteNav } from "@/components/layout/SiteNav";
-import { EyePreloader } from "@/components/layout/EyePreloader";
+import { PortfolioIntro } from "@/components/layout/PortfolioIntro";
 import { Footer } from "@/components/layout/Footer";
 
 const originalMatchMedia = window.matchMedia;
@@ -41,18 +41,31 @@ describe("SiteNav", () => {
   });
 });
 
-describe("EyePreloader", () => {
+describe("PortfolioIntro", () => {
+  it("starts again on refresh even after a previous intro completed", () => {
+    setReducedMotion(false);
+    sessionStorage.setItem("lingesh:road-intro:1", "done");
+    try {
+      const first = render(<PortfolioIntro />);
+      expect(screen.getByRole("button", {name:/skip intro/i})).toBeInTheDocument();
+      first.unmount();
+      render(<PortfolioIntro />);
+      expect(screen.getByRole("button", {name:/skip intro/i})).toBeInTheDocument();
+    } finally {
+      sessionStorage.removeItem("lingesh:road-intro:1");
+    }
+  });
   it("shows the labelled loading status while the intro plays", () => {
     setReducedMotion(false);
-    const { container } = render(<EyePreloader />);
+    const { container } = render(<PortfolioIntro />);
     expect(screen.getByRole("status", { name: SITE.preloaderLabel })).toBeInTheDocument();
-    expect(container.querySelectorAll(".eye-curtain")).toHaveLength(2);
-    expect(container.querySelectorAll(".eye-group")).toHaveLength(2);
+    expect(container.querySelector(".road-type")).toHaveTextContent("LET'S GO");
+    expect(screen.getByRole("button",{name:/skip intro/i})).toBeInTheDocument();
   });
 
   it("is removed immediately under reduced motion", async () => {
     setReducedMotion(true);
-    render(<EyePreloader />);
+    render(<PortfolioIntro />);
     await vi.waitFor(() => expect(screen.queryByRole("status")).toBeNull());
   });
 });
@@ -61,12 +74,12 @@ describe("Footer", () => {
   it("renders tagline, contact pill, link columns, social pills and wordmark", () => {
     render(<Footer />);
     const footer = screen.getByRole("contentinfo", { name: "Footer" });
-    expect(footer).toHaveTextContent("Your full-stack &");
+    expect(footer).toHaveTextContent("Video editing &");
     expect(footer.querySelector(".footer-contact-pill")).toHaveAttribute("href", "#contact");
     for (const heading of ["Services", "Explore", "Say hello!"]) {
       expect(within(footer).getByRole("heading", { level: 3, name: heading })).toBeInTheDocument();
     }
-    for (const label of ["Selected Work", "About & Experience", "Web Development"]) {
+    for (const label of ["Selected Work", "About & Experience", "Video Editing"]) {
       expect(within(footer).getByRole("link", { name: label })).toBeInTheDocument();
     }
     expect(footer.querySelectorAll(".footer-social-pill").length).toBeGreaterThanOrEqual(3);
