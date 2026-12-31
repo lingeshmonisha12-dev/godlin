@@ -31,9 +31,10 @@ describe("mock data", () => {
       }
       expect(p.video).toBe(`/videos/opt/proj-${i + 1}.mp4`);
       expect(p.mobileVideo).toBe(`/videos/mobile/proj-${i + 1}.mp4`);
-      expect(p.poster).toBe(`/videos/posters/proj-${i + 1}.jpg`);
+      expect(p.poster).toBe(i === 2 ? "/filmstrip-thumbnails.png" : `/videos/posters/proj-${i + 1}.jpg`);
       expect(p.href).toBeNull();
       if (i === 1) expect(p.title).toBe("Posters");
+      else if (i === 2) expect(p.title).toBe("Thumbnails");
       else expect(p.title).toContain("SAMPLE 0" + (i + 1));
     }
   });

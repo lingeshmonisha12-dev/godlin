@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Dream Kudos";
+  src: local("Dream Kudos"), url("/fonts/dream-kudos.ttf") format("truetype");
+  font-display: swap;
+}
+
 .hero-viewport.editor-hero {
   display: block;
   height: 100svh;
@@ -62,9 +68,9 @@
 .editor-layout [data-cue] { opacity: 0; pointer-events: none; }
 .editor-stage span[data-cue] {
   display: block;
-  font: 450 6.6cqw/.91 var(--font-serif), Georgia, serif;
+  font: 400 8.6cqw/.96 "Dream Kudos", var(--font-anton), sans-serif;
   color: #fff5dc;
-  letter-spacing: -.055em;
+  letter-spacing: .01em;
   text-shadow: 0 3px 20px #171a11aa;
 }
 .editor-name {
@@ -76,7 +82,7 @@
 .editor-name > div { position: absolute; inset: -8% 0 auto; overflow: hidden; }
 .editor-name span[data-cue] {
   text-align: center;
-  font-size: 17cqw;
+  font-size: 21cqw;
   line-height: 1.1;
   padding-top: .06em;
 }
@@ -147,10 +153,10 @@
   .editor-screen { mask-image: linear-gradient(transparent, black 14%, black 86%, transparent); }
   .editor-name { clip-path: none; }
   .editor-name > div { top: -13%; }
-  .editor-name span[data-cue] { font-size: min(19vw, 12svh); }
+  .editor-name span[data-cue] { font-size: min(27vw, 13svh); }
   .editor-stage span:is([data-cue="left"], [data-cue="right"]) {
     top: -10%;
-    font-size: min(11vw, 7svh);
+    font-size: min(15vw, 8svh);
     text-shadow: 0 2px 12px #101209;
   }
   .editor-stage [data-cue="left"] { left: calc(50% - 44vw); }

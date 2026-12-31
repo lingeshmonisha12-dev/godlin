@@ -6,10 +6,10 @@ const MOCK_PROJECTS: Project[] = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
   const id = String(n).padStart(2, "0");
   return {
     id: `mock-${id}`,
-    title: n === 2 ? "Posters" : `SAMPLE ${id} · ${formats[n - 1]}`,
+    title: n === 3 ? "Thumbnails" : n === 2 ? "Posters" : `SAMPLE ${id} · ${formats[n - 1]}`,
     video: `/videos/opt/proj-${n}.mp4`,
     mobileVideo: `/videos/mobile/proj-${n}.mp4`,
-    poster: `/videos/posters/proj-${n}.jpg`,
+    poster: n === 3 ? "/filmstrip-thumbnails.png" : `/videos/posters/proj-${n}.jpg`,
     href: null,
   };
 });

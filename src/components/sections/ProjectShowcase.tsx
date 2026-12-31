@@ -2,6 +2,9 @@
 
 import { PosterGallery, prints, films } from "./PosterGallery";
 import { AiGallery } from "./AiGallery";
+import works from "@/data/chapler-thumbnails.json";
+import "./ThumbnailGallery.css";
+import { GoldenReel } from "./GoldenReel";
 import { useLenis } from "lenis/react";
 import { useEffect, useRef, useState } from "react";
 import { CardGreeting, ShowreelCover, type CoverFrame } from "./ShowreelCover";
@@ -9,6 +12,168 @@ import { PROJECTS } from "@/data/projects";
 import type { Project } from "@/data/types";
 
 const posterLift = 0.02;
+
+const filmPrints = [8, 7, 4, 9];
+const thumbnails = works.map(work => work.src);
+
+function ThumbnailGallery({ close }: { close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [grid, setGrid] = useState(false);
+  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [active, select] = useState<number | null>(null);
+  const move = (step: number) => select(i => i === null ? null : (i + step + thumbnails.length) % thumbnails.length);
+  useEffect(() => {
+    const node = dialog.current!;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    node.showModal();
+    return () => {
+      node.close();
+      document.body.style.overflow = previous;
+    };
+  }, []);
+  return (
+    <dialog ref={dialog} className="chapler-gallery" aria-label="Chapler thumbnails" data-lenis-prevent
+      onCancel={event => { event.preventDefault(); active === null ? close() : select(null); }}
+      onClick={event => { if (event.target === event.currentTarget) close(); }}
+      onKeyDown={event => {
+        if (event.key === "ArrowLeft") move(-1);
+        if (event.key === "ArrowRight") move(1);
+      }}>
+      <header>
+        <h2>Thumbnails</h2>
+        <span>{active === null ? thumbnails.length + " WORKS" : `${String(active + 1).padStart(2, "0")} / ${thumbnails.length}`}</span>
+        {active === null && <>
+          {!grid && <button onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>}
+          <button onClick={() => setGrid(!grid)}>{grid ? "Reel" : "Grid"}</button>
+        </>}
+        <button onClick={close}>Close ×</button>
+      </header>
+      {!grid && active === null && <GoldenReel images={thumbnails} paused={paused} select={select} />}
+      <div className="chapler-grid" hidden={!grid || active !== null}>
+        <img src="/channels4_banner.jpg" alt="Chapler channel banner" />
+        {grid && thumbnails.map((src, i) => (
+          <button key={src} aria-label={works[i].title} onClick={() => select(i)}>
+            <img loading="lazy" src={src} alt="" width="1280" height="720" />
+          </button>
+        ))}
+      </div>
+      {active !== null && <div className="chapler-preview">
+        <img src={thumbnails[active]} alt={works[active].title} />
+        <button onClick={() => move(-1)} aria-label="Previous thumbnail">←</button>
+        <button onClick={() => select(null)}>{grid ? "All thumbnails" : "Back to reel"}</button>
+        <button onClick={() => move(1)} aria-label="Next thumbnail">→</button>
+      </div>}
+    </dialog>
+  );
+}
+// Two continuous openings around the foreground figure and stacks of books.
+const filmWindows = [
+  "M11 346 Q12 325 32 332 Q345 439 652 467 Q665 469 665 482 L665 606 L607 605 L594 612 L589 622 L576 628 L571 647 L23 658 Q5 658 5 639 Z",
+  "M1013 483 Q1013 469 1026 467 Q1330 441 1644 337 Q1662 330 1662 350 L1669 640 Q1669 659 1650 659 L1078 648 L1076 643 L1046 634 L1042 619 L1025 610 L1028 596 L1013 587 Z",
+];
+
+function Filmstrip({ board, background }: { board: React.RefObject<HTMLCanvasElement | null>; background: string }) {
+  useEffect(() => {
+    const canvas = board.current;
+    if (!canvas) return;
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    const images = [background, ...filmPrints.map((id) => `/chapler-thumb-${id}.jpg`)].map(src => {
+      const image = new Image();
+      image.src = src;
+      return image;
+    });
+    Promise.all(images.map(image => image.decode?.() ?? new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = reject;
+    }))).then(() => {
+      if (cancelled) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(images[0], 0, 0);
+      // Repeat the first print at the end so a moving window can cross the seam.
+      const strip = document.createElement("canvas");
+      const pitch = 640;
+      strip.width = pitch * (filmPrints.length + 1);
+      strip.height = 360;
+      const reel = strip.getContext("2d");
+      if (!reel) return;
+      reel.fillStyle = "#100e09";
+      reel.fillRect(0, 0, strip.width, strip.height);
+      [...images.slice(1), images[1]].forEach((art, i) => {
+        reel.drawImage(art, i * pitch + 6, 0, pitch - 12, strip.height);
+        reel.strokeStyle = "#edb452";
+        reel.lineWidth = 2;
+        reel.strokeRect(i * pitch + 6, 0, pitch - 12, strip.height);
+      });
+      const mask = new Path2D(filmWindows.join(" "));
+      const period = pitch * filmPrints.length;
+      // Exclude the hidden centre from the four-print loop, keeping both sides in sync.
+      const columns: {x:number; top:number; height:number; source:number; width:number}[] = [];
+      for (let x = 4; x < 1670; x += 2) {
+        if (x >= 666 && x < 1012) continue;
+        const u = (x + 1 - 837) / 832;
+        const top = 470 - 152 * u * u;
+        const bottom = 649 + 13 * u * u;
+        const distance = (Math.abs(u) - .205) / .795;
+        columns.push({
+          x, top, height: bottom - top,
+          source: pitch * (2 + Math.sign(u) * distance * (2.22 - .22 * distance)),
+          width: pitch * (2.22 - .44 * distance) / (416 * .795),
+        });
+      }
+      let revision = 0;
+      function paint(offset: number) {
+        if (!ctx || !canvas) return;
+        ctx.save();
+        ctx.clip(mask);
+        for (const col of columns) {
+          const start = (col.source + offset + period) % period;
+          ctx.drawImage(strip, start, 0, col.width, strip.height,
+            col.x, col.top, 2, col.height);
+        }
+        ctx.strokeStyle = "#edb452";
+        ctx.lineWidth = 3;
+        ctx.stroke(mask);
+        ctx.restore();
+        canvas.dataset.ready = String(++revision);
+      }
+      paint(0);
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let visible = false, raf = 0, elapsed = 0, last = 0;
+      function tick(now: number) {
+        if (!last) last = now;
+        if (now - last >= 1000 / 60 - 1) {
+          elapsed += Math.min(now - last, 80);
+          last = now;
+          paint(elapsed * pitch / 4600);
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      function sync() {
+        cancelAnimationFrame(raf);
+        last = 0;
+        if (reduced.matches) paint(0);
+        else if (visible) raf = requestAnimationFrame(tick);
+      }
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      });
+      observer.observe(canvas);
+      reduced.addEventListener("change", sync);
+      stop = () => {
+        observer.disconnect();
+        reduced.removeEventListener("change", sync);
+        cancelAnimationFrame(raf);
+      };
+    }).catch(error => console.error("Filmstrip artwork failed to load", error));
+    return () => { cancelled = true; stop?.(); };
+  }, [board, background]);
+  return <canvas ref={board} width={1672} height={941} className="proj-reel-video"
+    role="img" aria-label="Four Chapler film thumbnails on a cinematic filmstrip" />;
+}
 
 function PosterBoard({ board }: { board?: React.RefObject<HTMLCanvasElement | null> }) {
   const local = useRef<HTMLCanvasElement>(null);
@@ -222,6 +387,7 @@ export function ProjectShowcase() {
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const posterRef = useRef<HTMLCanvasElement>(null);
+  const filmstripRef = useRef<HTMLCanvasElement>(null);
   const artwork = useRef<CoverFrame>(null);
   const previews = useRef<(HTMLVideoElement | null)[]>([]);
   const velocity = useRef(0);
@@ -243,7 +409,7 @@ export function ProjectShowcase() {
   });
 
   useEffect(() => {
-    if (!lightbox) return;
+    if (!lightbox || lightbox === PROJECTS[2]) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightbox(null);
     };
@@ -365,6 +531,7 @@ export function ProjectShowcase() {
 
     let uploadedRevision = -1;
     let uploadedPrint: string | undefined;
+    let uploadedFilmstrip: string | undefined;
     let width = 0;
     let height = 0;
     const resize = () => {
@@ -438,6 +605,14 @@ export function ProjectShowcase() {
             uploadedPrint = poster.dataset.print;
             card.classList.add("is-textured");
           }
+        } else if (i === 2) {
+          const image = filmstripRef.current;
+          if (!image?.dataset.ready) continue;
+          if (uploadedFilmstrip !== image.dataset.ready) {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+            uploadedFilmstrip = image.dataset.ready;
+            card.classList.add("is-textured");
+          }
         } else {
           if (!video || video.readyState < 2) continue;
           if (!video.paused || !card.classList.contains("is-textured")) {  
@@ -487,6 +662,8 @@ export function ProjectShowcase() {
               {i === 0 ? <ShowreelCover artwork={artwork} previews={previews} open={setGallery} /> : <>
               {i === 1 ? (
                 <PosterBoard board={posterRef} />
+              ) : i === 2 ? (
+                <Filmstrip board={filmstripRef} background={project.poster} />
               ) : <video
                 ref={(el) => {
                   videos.current[i] = el;
@@ -502,7 +679,7 @@ export function ProjectShowcase() {
               <div className="proj-reel-scrim" aria-hidden="true" />
               </>}
               <div className="proj-reel-overlay">
-                <h3 className={i === 0 ? "sr-only" : "proj-reel-title"}>{project.title}</h3>
+                <h3 className={i === 0 || i === 2 ? "sr-only" : "proj-reel-title"}>{project.title}</h3>
                 {project.href ? (
                   <a
                     href={project.href}
@@ -525,7 +702,8 @@ export function ProjectShowcase() {
         ))}
       </div>
       {gallery !== null && <AiGallery initial={gallery} close={() => setGallery(null)} />}
-      {lightbox === PROJECTS[1] ? <PosterGallery close={() => setLightbox(null)} /> : lightbox && (
+      {lightbox === PROJECTS[2] ? <ThumbnailGallery close={() => setLightbox(null)} /> :
+      lightbox === PROJECTS[1] ? <PosterGallery close={() => setLightbox(null)} /> : lightbox && (
         <div
           className="proj-lightbox"
           role="dialog"
