@@ -1,0 +1,91 @@
+.orbit-room {
+  margin:auto; padding:0; border:0; width:100vw; height:100dvh; max-width:none; max-height:none;
+  color:#fff6df; font-family:var(--font-inter),sans-serif; overflow:hidden;
+  background:linear-gradient(#080b05b8,transparent 19%,transparent 76%,#080b05bb),
+    #171a11 url("/poster-forest.webp") 24% center/cover no-repeat;
+  color-scheme:dark;
+  text-shadow:0 2px 10px #090b05cc;
+}
+.orbit-room::backdrop {background:#12140d}
+.orbit-shell {height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.orbit-shell header,.orbit-shell footer {display:flex;align-items:center;gap:10px;padding:18px 3vw}
+.orbit-shell h2 {font:900 clamp(13px,1.4vw,24px)/1.1 var(--font-archivo),sans-serif; margin-right:auto}
+.orbit-room button,.orbit-room input {font:inherit; color:inherit;background:transparent;border:none}
+.orbit-room button {cursor:pointer}
+.orbit-shell header button,.orbit-view button,.orbit-room input {border:1px solid #ead7a780;background:#171a118c;border-radius:40px;height:42px;padding:0 18px;font-size:14px}
+.orbit-room input::placeholder {color:#e2d9c2}
+.orbit-shell header > button:last-child,.orbit-view button {width:44px;padding:0;font-size:24px}
+.orbit-shell header button:hover,.orbit-view button:hover {background:#242819;color:#fff}
+.orbit-room :focus-visible {outline:3px solid #928041;outline-offset:3px}
+.orbit-body {position:relative;min-height:0;overflow:hidden}
+.orbit-body img {display:block;object-fit:contain;border-radius:8%;width:100%;height:auto}
+.orbit-body[data-open=true] > :first-child {filter:blur(10px);opacity:.23}
+.orbit-view {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3vw;touch-action:pan-y;z-index:120}
+.orbit-view figure {width:min(66vw,calc((100dvh - 220px)*.8));min-width:100px}
+.orbit-view img {border-radius:2%;box-shadow:0 15px 48px #15150924}
+.orbit-view figcaption {display:flex;gap:12px;align-items:center;margin-top:12px;font-size:15px;font-weight:600}
+.orbit-view span,.orbit-shell footer span {font:13px monospace;white-space:nowrap}
+.orbit-shell footer {justify-content:space-between;font-size:13px}
+.orbit-shell footer p {margin-left:auto}
+.orbit-shell input {width:170px;margin-left:auto}
+.orbit-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:22px;padding:12px 3vw;overflow:auto;align-content:start}
+.orbit-grid span {display:block;text-align:left;margin-top:9px;font-size:13px}
+@media(max-width:660px) {
+  .orbit-shell header,.orbit-shell footer {gap:6px;padding:12px}
+  .orbit-shell header button:not(:last-child) {font-size:12px;padding:0 10px}
+  .orbit-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .orbit-view {gap:1vw}
+  .orbit-view figure {width:min(72vw,calc((100dvh - 200px)*.8))}
+  .orbit-shell footer p {font-size:11px;max-width:110px}
+  .orbit-shell input {font-size:16px;width:142px;padding:0 9px}
+}
+@media(prefers-reduced-motion:reduce){.orbit-room * {transition:none!important}}
+.orbit-grid,.orbit-space {position:absolute;inset:0;transition:filter .35s,opacity .35s}
+
+.orbit-shell {isolation:isolate;background:#050504bd}
+.cinema-light {position:absolute;inset:-15%;z-index:-1;background:center/cover;filter:blur(65px);opacity:.36;animation:light-in 1s ease-out}
+@keyframes light-in {from{opacity:.12}}
+.orbit-shell header,.orbit-shell footer {background:#05050499;border-block:1px solid #ffe5a91c}
+.orbit-space {bottom:clamp(78px,12vh,126px);touch-action:pan-y;user-select:none;perspective:1400px}
+.orbit-space button {position:absolute;left:50%;top:50%;width:min(36vw,calc((100dvh - 180px - 12vh)*.76));transition:transform .85s cubic-bezier(.2,.75,.22,1),opacity .55s,filter .6s}
+.orbit-space button img {border-radius:1.4%;box-shadow:0 0 0 1px #ffe5a972,0 18px 42px #0009;transition:scale .4s}
+.orbit-space button:hover img {scale:1.025}
+.orbit-space button:hover {filter:brightness(1)!important}
+.cinema-caption {position:absolute;bottom:0;width:100%;height:clamp(78px,12vh,126px);display:flex;align-items:center;justify-content:center;gap:2vw;text-align:center}
+.cinema-caption div {width:min(48vw,540px)}
+.cinema-caption small {font:600 11px var(--font-inter),sans-serif;letter-spacing:.2em;color:#f8d498;text-transform:uppercase}
+.cinema-caption h3 {font:normal clamp(23px,3.25vw,52px)/1.15 Georgia,serif;animation:credit-in .6s ease-out}
+@keyframes credit-in {from{transform:translateY(8px);opacity:0}}
+.cinema-caption button {width:44px;height:44px;border:1px solid #ead7a780;border-radius:50%;font-size:22px}
+.cinema-caption button:hover {background:#ffe5a921}
+@media(max-width:660px){
+ .orbit-space button {width:min(64vw,calc((100dvh - 225px)*.74))}
+ .cinema-caption div {width:62vw}
+ .cinema-caption small {font-size:9px;letter-spacing:.1em}
+ .cinema-caption h3 {font-size:21px}
+}
+
+
+.poster-collections {display:flex;gap:3px;padding:3px;background:#09090499;border-radius:30px;margin-right:auto}
+.orbit-shell header .poster-collections button:nth-child(n) {width:auto;height:36px;border:none;background:transparent;padding:0 15px;font-size:13px;font-weight:600;color:#eee5d4}
+.orbit-shell header .poster-collections button[aria-current=true] {background:#f4d397;color:#211905;text-shadow:none}
+@media(max-width:1240px){
+  .orbit-shell header {flex-wrap:wrap;padding-block:9px}
+  .poster-collections {order:1;margin:auto;flex-basis:100%;justify-content:center;background:transparent}
+  .orbit-shell header:has(.poster-collections) h2 {flex:1 1 48%}
+  .orbit-space button {max-width:calc((100dvh - 260px)*.76)}
+}
+@media(max-width:660px){
+  .orbit-shell header:has(.poster-collections) h2 {flex:1 1 30%;font-size:11px}
+  .orbit-shell header .poster-collections button:nth-child(n) {font-size:12px;padding:0 10px}
+}
+
+@media(max-width:660px){
+  .orbit-room {width:100%}
+  .orbit-shell {grid-template-columns:minmax(0,1fr)}
+  .orbit-shell header h2 {min-width:0;white-space:normal;text-wrap:balance}
+  .orbit-shell input {min-width:0}
+  .poster-collections {display:grid;grid-template-columns:1fr 1fr 1.6fr;padding:0}
+  .orbit-shell header .poster-collections button:nth-child(n) {height:44px;line-height:1.15;font-size:11px;padding:0 4px;text-wrap:balance;border-radius:14px}
+  .cinema-caption small {display:block;letter-spacing:.06em;text-wrap:balance}
+}

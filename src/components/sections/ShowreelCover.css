@@ -1,0 +1,78 @@
+.proj-reel-item:first-child {
+  flex-direction: column;
+  align-items: center;
+}
+.card-greeting, .showreel-art {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.card-greeting {
+  position: relative;
+  width: min(68vw, 960px);
+  margin-bottom: -.35%;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 67%, #191b18 15%, transparent 72%);
+}
+.card-greeting svg { display: block; width: 100%; overflow: visible; }
+.greeting-arm { transform-origin: 708px 317px; transform-box: view-box; }
+.showreel-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.showreel-art svg { display: block; width: 100%; height: 100%; }
+.proj-reel-item:first-child .proj-reel-overlay {
+  bottom: 3.5%;
+  pointer-events: none;
+}
+.proj-reel-item:first-child .proj-reel-cta {
+  pointer-events: auto;
+  background: #38371ee6;
+  border-color: #ffedbdaa;
+  font-size: clamp(10px, .94vw, 14px);
+  font-weight: 650;
+  padding: .58em 1.6em;
+}
+.proj-reel-item:first-child .proj-reel-cta:hover { background: #666036; }
+.card-greeting:focus-visible, .showreel-art:focus-visible { outline: 2px solid #f7df9d; }
+@media (max-width: 767px) {
+  .card-greeting { width: 82vw; }
+  .proj-reel-item:first-child .proj-reel-cta { min-height: 40px; }
+  .proj-reel-item:first-child .proj-reel-overlay { bottom: -39px; }
+  .proj-reel-item:first-child .proj-reel-card { overflow: visible; }
+  .proj-reel-item:first-child { margin-bottom: 46px; }
+}
+.is-webgl .is-textured .showreel-art svg { opacity: 0; }
+.ai-reel {
+  position: absolute;
+  top: 14%;
+  width: 20.6%;
+  height: 78%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.ai-reel-left { left: 2.8%; }
+.ai-reel-right { right: 2.5%; }
+.ai-reel video { width: 100%; height: 100%; object-fit: cover; }
+.ai-reel-left video { clip-path: polygon(0 0, 95% 8%, 100% 94%, 0 100%); }
+.ai-reel-right video { clip-path: polygon(5% 8%, 100% 0, 100% 100%, 0 94%); }
+.is-webgl .is-textured .ai-reel video { opacity: 0; }
+.ai-reel:focus-visible { outline: 2px solid #f7df9d; }
+.proj-lightbox-inner[data-portrait] { width: min(90vw, 44dvh); }
+.proj-lightbox-inner[data-portrait] .proj-lightbox-video { aspect-ratio: 9/16; object-fit: contain; filter: none; }
+.showreel-art { overflow: hidden; }
+.showreel-art canvas {
+  position: absolute;
+  width: 127.6488%;
+  height: 119.2%;
+  top: -14.4%;
+  left: -16.4006%;
+}
+.showreel-art canvas:not([hidden]) + svg,
+.is-webgl .is-textured .showreel-art canvas { visibility: hidden; }
